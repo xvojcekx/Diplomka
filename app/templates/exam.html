@@ -119,13 +119,17 @@
         <div class="col-md-4">
             <label class="form-label small text-muted mb-1">Typ slovního zadání nad tímto grafem</label>
             <select name="scenario" id="scenarioSelect" class="form-select form-select-sm" onchange="toggleNodeSelectors()">
-                <option value="dijkstra" {% if scenario.scenario_type == 'dijkstra' %}selected{% endif %}>Nejkratší cesta (Dijkstra — logistika)</option>
-                <option value="dijkstra_stopover" {% if scenario.scenario_type == 'dijkstra_stopover' %}selected{% endif %}>Trasa s povinnou mezizastávkou (prostá cesta)</option>
-                <option value="kruskal" {% if scenario.scenario_type == 'kruskal' %}selected{% endif %}>Minimální kostra sítě (Kruskal — optická síť)</option>
-                <option value="bellman_ford" {% if scenario.scenario_type == 'bellman_ford' %}selected{% endif %}>Záporné ohodnocení (Bellman-Ford — finance)</option>
-                <option value="bridges" {% if scenario.scenario_type == 'bridges' %}selected{% endif %}>Kritické spoje a uzly (Mosty a artikulace)</option>
-                <option value="toposort" {% if scenario.scenario_type == 'toposort' %}selected{% endif %}>Harmonogram projektu (Topologické řazení DAG)</option>
-                <option value="max_flow" {% if scenario.scenario_type == 'max_flow' %}selected{% endif %}>Maximální tok a minimální řez (Produktovod)</option>
+                <option value="properties_and_matrices" {% if scenario.scenario_type == 'properties_and_matrices' %}selected{% endif %}>Cvičení 1–2: Vlastnosti grafu, uzel X a matice</option>
+                <option value="kruskal" {% if scenario.scenario_type == 'kruskal' %}selected{% endif %}>Cvičení 3: Minimální kostra (Kruskal — optická síť)</option>
+                <option value="prim" {% if scenario.scenario_type == 'prim' %}selected{% endif %}>Cvičení 3: Jarník–Prim, max. kostra & počet koster</option>
+                <option value="dijkstra" {% if scenario.scenario_type == 'dijkstra' %}selected{% endif %}>Cvičení 4: Nejkratší cesta (Dijkstra — logistika)</option>
+                <option value="dijkstra_stopover" {% if scenario.scenario_type == 'dijkstra_stopover' %}selected{% endif %}>Cvičení 4: Trasa s povinnou mezizastávkou (prostá cesta)</option>
+                <option value="bellman_ford" {% if scenario.scenario_type == 'bellman_ford' %}selected{% endif %}>Cvičení 4: Záporné ohodnocení (Bellman–Ford — finance)</option>
+                <option value="widest_path" {% if scenario.scenario_type == 'widest_path' %}selected{% endif %}>Cvičení 4: Nejširší cesta (Max-Min — propustnost sítě)</option>
+                <option value="cpm" {% if scenario.scenario_type == 'cpm' %}selected{% endif %}>Cvičení 4: Metoda kritické cesty (CPM — projekt)</option>
+                <option value="toposort" {% if scenario.scenario_type == 'toposort' %}selected{% endif %}>Cvičení 4: Harmonogram projektu (Topologické řazení DAG)</option>
+                <option value="max_flow" {% if scenario.scenario_type == 'max_flow' %}selected{% endif %}>Cvičení 5: Maximální tok a minimální řez (Edmonds–Karp)</option>
+                <option value="bridges" {% if scenario.scenario_type == 'bridges' %}selected{% endif %}>Odolnost sítě: Kritické spoje a uzly (Mosty a artikulace)</option>
             </select>
         </div>
         <div class="col-md-2" id="sourceCol">
@@ -274,9 +278,10 @@ function toggleNodeSelectors() {
     const midCol = document.getElementById('midCol');
     const targetCol = document.getElementById('targetCol');
 
-    const needsEndpoints = ['dijkstra', 'dijkstra_stopover', 'bellman_ford', 'max_flow'].includes(sc);
-    sourceCol.style.display = needsEndpoints ? 'block' : 'none';
-    targetCol.style.display = needsEndpoints ? 'block' : 'none';
+    const needsBoth = ['dijkstra', 'dijkstra_stopover', 'bellman_ford', 'widest_path', 'max_flow'].includes(sc);
+    const needsOnlySource = ['prim', 'properties_and_matrices'].includes(sc);
+    sourceCol.style.display = (needsBoth || needsOnlySource) ? 'block' : 'none';
+    targetCol.style.display = needsBoth ? 'block' : 'none';
     midCol.style.display = (sc === 'dijkstra_stopover') ? 'block' : 'none';
 }
 

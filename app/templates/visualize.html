@@ -197,10 +197,10 @@
         
         function updateNodeSelectors() {
             const alg = algoSelect.value;
-            if (alg === 'dijkstra' || alg === 'bellman_ford') {
+            if (alg === 'dijkstra' || alg === 'bellman_ford' || alg === 'widest_path' || alg === 'edmonds_karp') {
                 sourceCont.style.display = 'block';
                 targetCont.style.display = 'block';
-            } else if (alg === 'bfs' || alg === 'dfs') {
+            } else if (alg === 'bfs' || alg === 'dfs' || alg === 'prim') {
                 sourceCont.style.display = 'block';
                 targetCont.style.display = 'none';
             } else {

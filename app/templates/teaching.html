@@ -213,23 +213,23 @@
     <div class="col-md-6 col-xl-4">
         <div class="card h-100 shadow-sm border-light-subtle">
             <div class="card-header bg-white border-light-subtle d-flex justify-content-between align-items-center">
-                <span class="badge bg-secondary">Toky v sítích</span>
-                <span class="text-muted small"><i class="bi bi-water me-1"></i>Ford-Fulkerson</span>
+                <span class="badge bg-secondary">Cvičení 5 • Toky</span>
+                <span class="text-muted small"><i class="bi bi-water me-1"></i>Edmonds–Karp</span>
             </div>
             <div class="card-body d-flex flex-column">
                 <h5 class="card-title h6 fw-bold">Přepravní kapacita potrubní sítě</h5>
                 <p class="card-text text-muted small flex-grow-1">
-                    Doprava suroviny z přístavního terminálu do rafinérie. Výpočet maximálního průtoku a nalezení úzkého hrdla.
+                    Doprava suroviny z přístavního terminálu do rafinérie. Výpočet maximálního průtoku s tabulkou všech zlepšujících polocest a minimálního řezu.
                 </p>
                 <div class="bg-light p-2 rounded small text-secondary mb-3">
-                    <i class="bi bi-check2-circle text-success me-1"></i>Zlepšující cesty a reziduální kapacita<br>
+                    <i class="bi bi-check2-circle text-success me-1"></i>Zlepšující polocesty a rezervy δ<br>
                     <i class="bi bi-check2-circle text-success me-1"></i>Věta o max-toku a min-řezu
                 </div>
                 <form method="POST" action="/teaching/generate">
                     <input type="hidden" name="preset_type" value="max_flow">
                     <div class="input-group input-group-sm mb-2">
                         <span class="input-group-text"><i class="bi bi-tag"></i></span>
-                        <input type="text" name="tag" class="form-control" placeholder="Štítek" value="Cvičení - Maximální tok">
+                        <input type="text" name="tag" class="form-control" placeholder="Štítek" value="Cvičení 5 - Maximální tok">
                     </div>
                     <button type="submit" class="btn btn-secondary btn-sm w-100">
                         <i class="bi bi-play-fill me-1"></i>Vygenerovat zadání a písemku
@@ -238,5 +238,157 @@
             </div>
         </div>
     </div>
+
+    <!-- 8. Metoda kritické cesty (CPM) — Cvičení 4 -->
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-light-subtle border-danger">
+            <div class="card-header bg-danger bg-opacity-10 border-danger-subtle d-flex justify-content-between align-items-center">
+                <span class="badge bg-danger">Cvičení 4 • CPM</span>
+                <span class="text-danger small fw-medium"><i class="bi bi-calendar-range me-1"></i>Síťový graf</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title h6 fw-bold">Metoda kritické cesty (CPM)</h5>
+                <p class="card-text text-muted small flex-grow-1">
+                    Časová analýza projektu na ohodnoceném orientovaném acyklickém grafu (DAG). Výpočet termínů Tᵐ, Tᵖ a všech rezerv Rᶜ, Rᵛ, Rⁿ.
+                </p>
+                <div class="bg-light p-2 rounded small text-secondary mb-3">
+                    <i class="bi bi-check2-circle text-success me-1"></i>Chod vpřed (Tᵐ) a chod vzad (Tᵖ)<br>
+                    <i class="bi bi-check2-circle text-success me-1"></i>Kritická cesta a časové rezervy hran
+                </div>
+                <form method="POST" action="/teaching/generate">
+                    <input type="hidden" name="preset_type" value="cpm">
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                        <input type="text" name="tag" class="form-control" placeholder="Štítek" value="Cvičení 4 - CPM">
+                    </div>
+                    <button type="submit" class="btn btn-danger btn-sm w-100">
+                        <i class="bi bi-play-fill me-1"></i>Vygenerovat zadání a písemku
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9. Jarník–Prim, Max kostra & Počet koster — Cvičení 3 -->
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-light-subtle">
+            <div class="card-header bg-white border-light-subtle d-flex justify-content-between align-items-center">
+                <span class="badge bg-success">Cvičení 3 • Kostry</span>
+                <span class="text-muted small"><i class="bi bi-tree-fill me-1"></i>Jarník–Prim & Kirchhoff</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title h6 fw-bold">Jarník–Prim, Max. kostra & Počet koster</h5>
+                <p class="card-text text-muted small flex-grow-1">
+                    Sestavení minimální kostry Jarníkovým–Primovým–Dijkstrovým algoritmem z uzlu A, určení maximální kostry a celkového počtu koster z Laplaceovy matice.
+                </p>
+                <div class="bg-light p-2 rounded small text-secondary mb-3">
+                    <i class="bi bi-check2-circle text-success me-1"></i>Pořadí připojování hran v Primovi<br>
+                    <i class="bi bi-check2-circle text-success me-1"></i>Kirchhoffova věta — determinant L'
+                </div>
+                <form method="POST" action="/teaching/generate">
+                    <input type="hidden" name="preset_type" value="prim">
+                    <input type="hidden" name="unique_weights" value="true">
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                        <input type="text" name="tag" class="form-control" placeholder="Štítek" value="Cvičení 3 - Jarník-Prim">
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm w-100">
+                        <i class="bi bi-play-fill me-1"></i>Vygenerovat zadání a písemku
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. Nejširší cesta (Max-Min) — Cvičení 4 -->
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-light-subtle">
+            <div class="card-header bg-white border-light-subtle d-flex justify-content-between align-items-center">
+                <span class="badge bg-primary">Cvičení 4 • Optimální sled</span>
+                <span class="text-muted small"><i class="bi bi-arrows-expand me-1"></i>Max-Min</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title h6 fw-bold">Nejširší cesta (Propustnost sítě)</h5>
+                <p class="card-text text-muted small flex-grow-1">
+                    Nalezení trasy v datové síti s maximálním úzkým hrdlem (modifikovaný Dijkstra se značkami (p, b) pro maximalizaci minima na cestě).
+                </p>
+                <div class="bg-light p-2 rounded small text-secondary mb-3">
+                    <i class="bi bi-check2-circle text-success me-1"></i>Maximalizace úzkého hrdla min w(e)<br>
+                    <i class="bi bi-check2-circle text-success me-1"></i>Tabulka šířek b(v) pro všechny uzly
+                </div>
+                <form method="POST" action="/teaching/generate">
+                    <input type="hidden" name="preset_type" value="widest_path">
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                        <input type="text" name="tag" class="form-control" placeholder="Štítek" value="Cvičení 4 - Nejširší cesta">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-play-fill me-1"></i>Vygenerovat zadání a písemku
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 11. Vlastnosti grafu, charakteristiky uzlu & matice — Cvičení 1–2 -->
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-light-subtle">
+            <div class="card-header bg-white border-light-subtle d-flex justify-content-between align-items-center">
+                <span class="badge bg-dark">Cvičení 1–2 • Základy</span>
+                <span class="text-muted small"><i class="bi bi-grid-3x3 me-1"></i>Vlastnosti & Matice</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title h6 fw-bold">Vlastnosti grafu, uzel X a matice</h5>
+                <p class="card-text text-muted small flex-grow-1">
+                    Určení 10 základních vlastností grafu (prostý, jednoduchý, rovinný, regulární…), charakteristik zvoleného uzlu (U⁺, U⁻, H⁺, H⁻, d) a matic.
+                </p>
+                <div class="bg-light p-2 rounded small text-secondary mb-3">
+                    <i class="bi bi-check2-circle text-success me-1"></i>Přesně podle zadání tg-c01 & tg-c02<br>
+                    <i class="bi bi-check2-circle text-success me-1"></i>Matice sousednosti a incidence
+                </div>
+                <form method="POST" action="/teaching/generate">
+                    <input type="hidden" name="preset_type" value="properties_and_matrices">
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                        <input type="text" name="tag" class="form-control" placeholder="Štítek" value="Cvičení 1-2 - Vlastnosti">
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-sm w-100">
+                        <i class="bi bi-play-fill me-1"></i>Vygenerovat zadání a písemku
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
+
+{% if sample_graphs %}
+<div class="card bg-white shadow-sm border-light-subtle mt-5">
+    <div class="card-header border-light-subtle d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-collection me-2"></i>Oficiální vzorové grafy ze cvičení PEF MENDELU (01.tg–20.tg)</h5>
+        <span class="badge bg-primary">{{ sample_graphs | length }} souborů .tg</span>
+    </div>
+    <div class="card-body">
+        <div class="row g-2">
+            {% for sg in sample_graphs %}
+            <div class="col-md-6 col-lg-4">
+                <div class="border rounded p-2 h-100 d-flex flex-column justify-content-between bg-light bg-opacity-50">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="font-monospace fw-bold text-primary">{{ sg.filename }}</span>
+                            <span class="badge bg-white text-dark border">{{ sg.exercise }}</span>
+                        </div>
+                        <div class="small fw-medium">{{ sg.title }}</div>
+                        <div class="text-muted" style="font-size: 0.76rem;">{{ sg.topics }}</div>
+                    </div>
+                    <div class="mt-2 d-flex gap-1">
+                        <a href="/import-sample/{{ sg.id }}" class="btn btn-outline-primary btn-sm py-0 flex-grow-1">Detail & Matice</a>
+                        <a href="/import-sample/{{ sg.id }}?open=exam" class="btn btn-outline-info btn-sm py-0 flex-grow-1">Písemka</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

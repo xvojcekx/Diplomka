@@ -16,15 +16,20 @@ Tato webová aplikace slouží k **automatizovanému generování, analýze, int
 
 ## 2. Přehled funkcionalit
 
-### Výuka — demo a didaktické předvolby (`app/scenarios.py`, `/teaching`, `/exam/{id}`)
-* **Didaktické předvolby na jedno kliknutí (`/teaching`):** Rychlé vygenerování grafu se zaručenými pedagogickými vlastnostmi pro sedm typových úloh:
-  1. **Nejkratší cesta (Dijkstrův algoritmus)** — logistický rozvoz zásilek mezi městy.
-  2. **Trasa s povinnou mezizastávkou (prostá cesta)** — nalezení nejkratší prosté cesty $S \to M \to T$ (bez opakování vrcholů i hran) s automatickým výběrem mezizastávky mimo přímou nejkratší cestu a vyčíslením časového zdržení.
-  3. **Minimální kostra sítě (Kruskalův algoritmus)** — návrh páteřní optické sítě s volitelnou garancí unikátních vah hran (zaručeně jednoznačná kostra).
-  4. **Záporné ohodnocení hran (Bellmanův-Fordův algoritmus)** — finanční arbitráž s alespoň jednou zápornou hranou bez záporného cyklu (pro nácvik Bellmanova-Fordova algoritmu tam, kde nelze použít Dijkstrův algoritmus).
-  5. **Zranitelnost sítě (Mosty a artikulace)** — kritická infrastruktura se zaručeným mostem a artikulačními body včetně automatického návrhu záložní linky.
-  6. **Harmonogram projektu (Topologické řazení DAG)** — projektové řízení s výpočtem vstupních stupňů $\deg^-(v)$ pro Kahnův algoritmus.
-  7. **Přepravní kapacita potrubní sítě (Max-Flow / Min-Cut)** — Fordův-Fulkersonův (Edmondsův-Karpův) algoritmus s rozkladem vrcholů minimálního řezu $(S, T)$.
+### Výuka — demo, didaktické předvolby a knihovna 20 cvičných grafů (`app/scenarios.py`, `app/sample_library.py`, `/teaching`, `/exam/{id}`)
+* **Didaktické předvolby na jedno kliknutí (`/teaching`):** Rychlé vygenerování grafu se zaručenými pedagogickými vlastnostmi pro **11 typových úloh pokrývajících všech 5 cvičení předmětu**:
+  1. **Vlastnosti grafu, charakteristiky uzlu X a matice (Cvičení 1–2)** — 10 základních vlastností, $U^+, U^-, U, H^+, H^-, H, d^+, d^-, d$, matice sousednosti a incidence.
+  2. **Nejkratší cesta (Dijkstrův algoritmus)** — logistický rozvoz zásilek mezi městy.
+  3. **Trasa s povinnou mezizastávkou (prostá cesta)** — nalezení nejkratší prosté cesty $S \to M \to T$ (bez opakování vrcholů i hran) s automatickým výběrem mezizastávky mimo přímou nejkratší cestu a vyčíslením časového zdržení.
+  4. **Minimální kostra sítě (Kruskalův algoritmus)** — návrh páteřní optické sítě s volitelnou garancí unikátních vah hran (zaručeně jednoznačná kostra).
+  5. **Jarníkův–Primův–Dijkstrův algoritmus, maximální kostra a počet koster (Cvičení 3)** — růst kostry ze zadaného uzlu, nejtěžší kostra a Kirchhoffova věta nad Laplaceovou maticí.
+  6. **Záporné ohodnocení hran (Bellmanův-Fordův algoritmus)** — finanční arbitráž s alespoň jednou zápornou hranou bez záporného cyklu.
+  7. **Nejširší cesta (Max-Min / Bottleneck — Cvičení 4)** — přenosová kapacita datové sítě (maximalizace úzkého hrdla).
+  8. **Metoda kritické cesty — CPM (Cvičení 4)** — časová analýza síťového grafu projektu (chod vpřed $T_i^m$, chod vzad $T_i^p$, kritická cesta, rezervy $R_{ij}^c, R_{ij}^v, R_{ij}^n$).
+  9. **Harmonogram projektu (Topologické řazení DAG)** — projektové řízení s výpočtem vstupních stupňů $\deg^-(v)$ pro Kahnův algoritmus.
+  10. **Přepravní kapacita potrubní sítě (Edmonds–Karp Max-Flow / Min-Cut — Cvičení 5)** — včetně kompletní tabulky všech zlepšujících polocest, rezerv $\delta$ a minimálního řezu $(S, T)$.
+  11. **Zranitelnost sítě (Mosty a artikulace)** — kritická infrastruktura se zaručeným mostem a artikulačními body včetně automatického návrhu záložní linky.
+* **Vestavěná knihovna 20 oficiálních vzorových grafů ze cvičení PEF MENDELU (`01.tg`–`20.tg`, `/import-sample/{id}`):** Okamžité načtení a analýza libovolného z 20 testových `.tg` souborů ze cvičení včetně automatického rozpoznání orientovanosti, smyček, násobných hran a záporných vah.
 * **Tiskové pracovní listy písemek (`/exam/{id}`):**
   * **Režim pro studenta:** Záhlaví písemky (jméno, skupina, datum, ID varianty, seed), kontextové slovní zadání, obrázek grafu se sjednoceným označením uzlů `A (0), B (1)...`, otázky, **předtištěná tabulka pro ruční výpočet** (dle typu algoritmu) a linkovaný prostor pro zápis postupu.
   * **Autorské řešení pro vyučujícího:** Přepnutí jedním tlačítkem zobrazí kompletní vyřešenou tabulku vzdáleností $d(v)$ a předchůdců $p(v)$, rozhodovací tabulku všech hran u Kruskala (*Zařazena / Zamítnuta — tvoří cyklus*), stupně uzlů či toky na hranách.
@@ -43,20 +48,13 @@ Tato webová aplikace slouží k **automatizovanému generování, analýze, int
 * **Štítkování a organizace (`tag`):** Každému grafu či dávce lze přiřadit vlastní štítek (např. `Cvičení 3`, `Písemka A`) a podle něj grafy filtrovat i hromadně exportovat.
 * **Reprodukovatelnost:** Podpora `seed` parametru (stejný seed vygeneruje identický graf).
 
-### Výpočetní jádro a algoritmy (`app/solver.py`)
-* **Základní invarianty a vlastnosti grafu:** Počet uzlů a hran, orientovanost, souvislost, hustota grafu, průměr grafu (diameter), stupňová posloupnost, extrémy stupňů uzlů a vah hran.
-* **Automatické řešení úloh:**
-  * **Dijkstrův algoritmus** — nejkratší cesta a její délka (s možností interaktivního přepočtu pro libovolnou dvojici uzlů).
-  * **Bellmanův-Fordův algoritmus** — nejkratší cesty i pro grafy se zápornými vahami hran včetně detekce záporných cyklů.
-  * **Kruskalův algoritmus** — minimální kostra grafu (MST) a její celková váha.
-  * **Edmonds-Karp / Ford-Fulkerson** — maximální tok v síti ze zdroje do spotřebiče a rozklad uzlů/hran tvořících **minimální řez**.
-  * **Barvení grafu (Welsh-Powell / Greedy)** — obarvení uzlů, rozdělení do barevných tříd a horní odhad chromatického čísla $\chi(G)$.
-  * **Eulerovské grafy** — ověření existence Eulerovského tahu a Eulerovské kružnice včetně vypsání posloupnosti hran.
-  * **Hamiltonovské grafy** — exaktní vyhledání Hamiltonovské cesty a Hamiltonovské kružnice (backtracking).
-  * **Analýza souvislosti a kritických prvků** — silně souvislé komponenty (**SCC** — Tarjanův algoritmus) pro orientované grafy, **artikulace** (kritické uzly) a **mosty** (kritické hrany) pro neorientované grafy.
-  * **Topologické třídění** — ověření acykličnosti a výpis topologického uspořádání pro orientované grafy.
-  * **Test bipartitnosti** — rozdělení uzlů do dvou disjunktních množin $U$ a $V$.
-* **Krokování algoritmů pro výuku:** Detailní generování jednotlivých kroků pro **BFS**, **DFS**, **Dijkstrův**, **Bellmanův-Fordův**, **Kruskalův** a **Borůvkův** algoritmus.
+### Výpočetní jádro a kompletní pokrytí sylabu TGR (`app/solver.py`, `app/course_algorithms.py`)
+* **Cvičení 1 (TGR01) — 10 vlastností grafu a charakteristiky všech uzlů:** Ohodnocený, orientovaný, souvislý (slabě/silně), prostý (bez multihran), jednoduchý (prostý bez smyček), rovinný (`check_planarity`), konečný, úplný, regulární, bipartitní, acyklický/strom, eulerovský, klikovost $\omega(G)$, číslo nezávislosti $\alpha(G)$ + tabulka $U^+(x), U^-(x), U(x), H^+(x), H^-(x), H(x), d^+(x), d^-(x), d(x)$.
+* **Cvičení 2 (TGR02) — Všech 9 maticových a seznamových reprezentací:** Matice sousednosti $A_G$, znaménková matice, mocniny $A_G^2$ a $A_G^3$ (počty sledů délky 2 a 3), matice incidence ($|U|\times|H|$), matice délek $D^{(0)}$ a nejkratších vzdáleností $D^{(n)}$, matice předchůdců $P$, Laplaceova matice $L_G$, tabulka incidentních hran, seznam sousedů a seznam hran.
+* **Cvičení 3 (TGR03–TGR04) — Stromy a kostry:** Přesný **počet koster grafu** pomocí determinantu kofaktoru Laplaceovy matice (Kirchhoffova věta / Bareissův algoritmus + Cayleyho vzorec), minimální kostra třemi algoritmy (**Kruskal**, **Jarník–Prim–Dijkstra**, **Borůvka–Sollin**), **maximální kostra** a průchody stromem (`level-order`, `pre-order`, `in-order`, `post-order`).
+* **Cvičení 4 (TGR05) — Optimální sledy a Metoda kritické cesty (CPM):** **Moorův**, **Dijkstrův**, **Bellmanův–Fordův**, **Floydův–Warshallův**, **nejdelší cesta v DAG**, **nejširší cesta (Max-Min)**, **nejbezpečnější cesta (Max-Product)** a kompletní **Metoda kritické cesty (CPM)** ($T_i^m, T_i^p$, kritická cesta, rezervy $R_{ij}^c, R_{ij}^v, R_{ij}^n$).
+* **Cvičení 5 & Přednášky 6–9 (TGR06–TGR09):** **Edmondsův–Karpův algoritmus** (maximální tok, seznam všech zlepšujících polocest včetně zpětných hran `−` a rezerv $\delta$, minimální řez), **Eulerovský tah/kružnice** & **Problém čínského pošťáka**, **Hamiltonovská cesta/kružnice** & **Problém obchodního cestujícího (TSP — Held–Karp + heuristika nejbližšího souseda)**, **Párování a pokrytí** (největší párování $\nu(G)$, minimální uzlové pokrytí dle Königovy věty, přiřazovací problém), **Uzlové barvení $\chi(G)$ i Hranové barvení $\chi_H(G)$** a **Komponenty souvislosti (SCC), mosty a artikulace**.
+* **Krokování algoritmů pro výuku (10 algoritmů):** **BFS**, **DFS**, **Dijkstrův**, **Bellmanův–Fordův**, **Nejširší cesta**, **Kruskalův**, **Jarníkův–Primův–Dijkstrův**, **Borůvkův**, **Metoda kritické cesty (CPM)** a **Edmondsův–Karpův algoritmus**.
 
 ### Automatický validátor studentských řešení — Grader v2 (`app/grader.py`)
 * Řeší klíčový didaktický problém **víceznačných úloh**, kde má jeden graf více různých, ale stejně správných řešení:
@@ -87,7 +85,7 @@ Tato webová aplikace slouží k **automatizovanému generování, analýze, int
   * `graph_positions` — uložené $(x, y)$ souřadnice uzlů z grafického editoru.
 
 ### Automatizované testy a CI/CD (`tests/`, `.github/workflows/tests.yml`)
-* Sada **68 automatizovaných testů** postavených na frameworku **Pytest** (unit testy algoritmů a validátoru v `test_solver.py`, testy generátoru a didaktických voleb v `test_generator.py`, integrační testy REST API, výukových předvoleb a písemek v `test_api.py` a nezávislé matematické ověření v `test_independent_verification.py`).
+* Sada **86 automatizovaných testů** postavených na frameworku **Pytest** (unit testy algoritmů a validátoru v `test_solver.py`, kompletní testy pokrytí kurzu a všech 20 reálných `.tg` souborů ze cvičení v `test_course_coverage.py`, testy generátoru a didaktických voleb v `test_generator.py`, integrační testy REST API, výukových předvoleb a písemek v `test_api.py` a nezávislé matematické ověření v `test_independent_verification.py`).
 * Testy běží nad izolovanou testovací databází (`TESTING=1`), takže neovlivňují produkční data.
 * Součástí repozitáře je **GitHub Actions CI/CD pipeline**, která spouští testy při každém `push` nebo `pull_request`.
 

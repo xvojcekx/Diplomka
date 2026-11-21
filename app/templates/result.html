@@ -102,61 +102,76 @@
 </div>
 
 <div class="row g-4">
-    <!-- Vlastnosti grafu -->
+    <!-- Vlastnosti grafu (Cvičení 1 — Úloha 2: všech 10 vlastností) -->
     <div class="col-lg-6">
         <div class="card bg-white shadow-sm border-light-subtle h-100">
-            <div class="card-header border-light-subtle">
-                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Vlastnosti grafu</h5>
+            <div class="card-header border-light-subtle d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Vlastnosti grafu (Cvičení 1)</h5>
+                <span class="badge bg-light text-secondary border">10 vlastností</span>
             </div>
             <div class="card-body">
-                <table class="table table-sm mb-0">
+                <table class="table table-sm mb-0 small">
                     <tbody>
                         <tr>
-                            <td class="text-muted">Počet uzlů</td>
-                            <td class="fw-medium">{{ graph.properties.node_count }}</td>
+                            <td class="text-muted">Počet uzlů / hran</td>
+                            <td class="fw-medium">{{ graph.properties.node_count }} uzlů / {{ graph.properties.edge_count }} hran</td>
                         </tr>
                         <tr>
-                            <td class="text-muted">Počet hran</td>
-                            <td class="fw-medium">{{ graph.properties.edge_count }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-muted">Orientovaný</td>
+                            <td class="text-muted">a) Ohodnocený / b) Orientovaný</td>
                             <td>
-                                {% if graph.properties.is_directed %}
-                                <span class="badge bg-success">Ano</span>
-                                {% else %}
-                                <span class="badge bg-secondary">Ne</span>
+                                <span class="badge {{ 'bg-success' if graph.properties.is_weighted else 'bg-secondary' }} me-1">Ohodnocený: {{ 'Ano' if graph.properties.is_weighted else 'Ne' }}</span>
+                                <span class="badge {{ 'bg-success' if graph.properties.is_directed else 'bg-secondary' }}">Orientovaný: {{ 'Ano' if graph.properties.is_directed else 'Ne' }}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">c) Souvislý</td>
+                            <td>
+                                <span class="badge {{ 'bg-success' if graph.properties.is_connected else 'bg-danger' }}">{{ 'Ano (slabě)' if graph.properties.is_directed and graph.properties.is_connected else ('Ano' if graph.properties.is_connected else 'Ne') }}</span>
+                                {% if graph.properties.is_directed and graph.properties.is_strongly_connected is defined %}
+                                <span class="badge {{ 'bg-success' if graph.properties.is_strongly_connected else 'bg-secondary' }} ms-1">Silně: {{ 'Ano' if graph.properties.is_strongly_connected else 'Ne' }}</span>
                                 {% endif %}
                             </td>
                         </tr>
                         <tr>
-                            <td class="text-muted">Ohodnocený</td>
+                            <td class="text-muted">d) Prostý / e) Jednoduchý</td>
                             <td>
-                                {% if graph.properties.is_weighted %}
-                                <span class="badge bg-success">Ano</span>
-                                {% else %}
-                                <span class="badge bg-secondary">Ne</span>
-                                {% endif %}
+                                <span class="badge {{ 'bg-success' if graph.properties.is_simple_no_multiedges is not sameas false else 'bg-warning text-dark' }} me-1" title="Bez násobných hran (TGR01)">Prostý: {{ 'Ano' if graph.properties.is_simple_no_multiedges is not sameas false else 'Ne (násobné hrany)' }}</span>
+                                <span class="badge {{ 'bg-success' if graph.properties.is_jednoduchy is not sameas false else 'bg-warning text-dark' }}" title="Prostý a bez smyček (TGR01)">Jednoduchý: {{ 'Ano' if graph.properties.is_jednoduchy is not sameas false else 'Ne (smyčky/multihrany)' }}</span>
                             </td>
                         </tr>
                         <tr>
-                            <td class="text-muted">Souvislý</td>
+                            <td class="text-muted">f) Rovinný / g) Konečný</td>
                             <td>
-                                {% if graph.properties.is_connected %}
-                                <span class="badge bg-success">Ano</span>
-                                {% else %}
-                                <span class="badge bg-danger">Ne</span>
-                                {% endif %}
+                                <span class="badge {{ 'bg-success' if graph.properties.is_planar else 'bg-danger' }} me-1">Rovinný: {{ 'Ano' if graph.properties.is_planar else 'Ne' }}</span>
+                                <span class="badge bg-success">Konečný: Ano</span>
                             </td>
                         </tr>
                         <tr>
-                            <td class="text-muted">Hustota sítě</td>
-                            <td class="fw-medium">{{ graph.properties.density }}</td>
+                            <td class="text-muted">h) Úplný / i) Regulární / j) Bipartitní</td>
+                            <td>
+                                <span class="badge {{ 'bg-success' if graph.properties.is_complete else 'bg-secondary' }} me-1">Úplný: {{ 'Ano' if graph.properties.is_complete else 'Ne' }}</span>
+                                <span class="badge {{ 'bg-success' if graph.properties.is_regular else 'bg-secondary' }} me-1">Regulární: {% if graph.properties.is_regular %}Ano ({{ graph.properties.regular_degree }}-reg.){% else %}Ne{% endif %}</span>
+                                <span class="badge {{ 'bg-success' if graph.properties.is_bipartite else 'bg-secondary' }}">Bipartitní: {{ 'Ano' if graph.properties.is_bipartite else 'Ne' }}</span>
+                            </td>
                         </tr>
                         <tr>
-                            <td class="text-muted">Průměr</td>
-                            <td class="fw-medium">{{ graph.properties.diameter }}</td>
+                            <td class="text-muted">Struktura (Acyklický / Strom / Eulerovský)</td>
+                            <td>
+                                <span class="badge {{ 'bg-info text-dark' if graph.properties.is_acyclic else 'bg-secondary' }} me-1">Acyklický: {{ 'Ano' if graph.properties.is_acyclic else 'Ne' }}</span>
+                                <span class="badge {{ 'bg-info text-dark' if graph.properties.is_tree else 'bg-secondary' }} me-1">Strom: {{ 'Ano' if graph.properties.is_tree else 'Ne' }}</span>
+                                <span class="badge {{ 'bg-info text-dark' if graph.properties.is_eulerian else 'bg-secondary' }}">Eulerovský: {{ 'Ano' if graph.properties.is_eulerian else 'Ne' }}</span>
+                            </td>
                         </tr>
+                        <tr>
+                            <td class="text-muted">Hustota / Průměr</td>
+                            <td class="fw-medium">{{ graph.properties.density }} / {{ graph.properties.diameter }}</td>
+                        </tr>
+                        {% if graph.properties.clique_number is not none or graph.properties.independence_number is not none %}
+                        <tr>
+                            <td class="text-muted">Klikovost ω(G) / Nezávislost α(G)</td>
+                            <td class="fw-medium">ω(G) = {{ graph.properties.clique_number if graph.properties.clique_number is not none else '—' }} &nbsp;|&nbsp; α(G) = {{ graph.properties.independence_number if graph.properties.independence_number is not none else '—' }}</td>
+                        </tr>
+                        {% endif %}
                         <tr>
                             <td class="text-muted">Seed</td>
                             <td class="fw-medium font-monospace">{{ graph.seed if graph.seed is not none else '— (importováno)' }}</td>
@@ -234,6 +249,55 @@
     {% endif %}
 </div>
 
+<!-- Cvičení 1 (Úloha 3): Charakteristiky všech uzlů -->
+{% if graph.algorithms.vertex_characteristics is defined and graph.algorithms.vertex_characteristics %}
+<h3 class="mt-5 mb-3"><i class="bi bi-table me-2"></i>Charakteristiky uzlů (Cvičení 1 — Úloha 3)</h3>
+<div class="card bg-white shadow-sm border-light-subtle mb-4">
+    <div class="card-header border-light-subtle d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Následníci U⁺(x), předchůdci U⁻(x), sousedé U(x), okolí H⁺(x), H⁻(x), H(x) a stupně d⁺, d⁻, d</span>
+        <span class="badge bg-light text-dark border">Notace TGR01 str. 17</span>
+    </div>
+    <div class="card-body p-0 overflow-auto">
+        <table class="table table-sm table-hover table-bordered mb-0 small text-center align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Uzel x</th>
+                    <th>Následníci U⁺(x)</th>
+                    <th>Předchůdci U⁻(x)</th>
+                    <th>Sousedé U(x)</th>
+                    <th>Výstupní H⁺(x)</th>
+                    <th>Vstupní H⁻(x)</th>
+                    <th>Okolí H(x)</th>
+                    <th>d⁺</th>
+                    <th>d⁻</th>
+                    <th>d(x)</th>
+                    <th>Pozn.</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vc in graph.algorithms.vertex_characteristics %}
+                <tr>
+                    <th class="bg-light font-monospace text-nowrap">{{ vc.dual_label }}</th>
+                    <td class="font-monospace">{{ vc.successors | join(', ') if vc.successors else '∅' }}</td>
+                    <td class="font-monospace">{{ vc.predecessors | join(', ') if vc.predecessors else '∅' }}</td>
+                    <td class="font-monospace">{{ vc.neighbors | join(', ') if vc.neighbors else '∅' }}</td>
+                    <td class="font-monospace">{{ vc.out_edges | join(', ') if vc.out_edges else '∅' }}</td>
+                    <td class="font-monospace">{{ vc.in_edges | join(', ') if vc.in_edges else '∅' }}</td>
+                    <td class="font-monospace">{{ vc.incident_edges | join(', ') if vc.incident_edges else '∅' }}</td>
+                    <td class="fw-semibold">{{ vc.out_degree }}</td>
+                    <td class="fw-semibold">{{ vc.in_degree }}</td>
+                    <td class="fw-bold text-primary">{{ vc.degree }}</td>
+                    <td>
+                        {% if vc.is_isolated %}<span class="badge bg-secondary">Izolovaný</span>{% elif vc.is_leaf %}<span class="badge bg-info text-dark">List</span>{% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
 <!-- Algoritmy -->
 {% if graph.algorithms %}
 <h3 class="mt-5 mb-3"><i class="bi bi-cpu me-2"></i>Výsledky algoritmů</h3>
@@ -243,12 +307,12 @@
     <div class="col-lg-6">
         <div class="card bg-white shadow-sm border-light-subtle h-100">
             <div class="card-header border-light-subtle d-flex justify-content-between align-items-center">
-                <h6 class="mb-0"><i class="bi bi-signpost-split me-2"></i>Nejkratší cesta (Dijkstra)</h6>
+                <h6 class="mb-0"><i class="bi bi-signpost-split me-2"></i>Optimální sledy (Cvičení 4: Dijkstra, Moorův, Nejširší, Nejbezpečnější)</h6>
             </div>
             <div class="card-body">
                 {% if nodes is defined and nodes | length >= 2 %}
                 <div class="row g-2 align-items-end mb-3 pb-3 border-bottom">
-                    <div class="col-4">
+                    <div class="col-3">
                         <label class="form-label small text-muted mb-1">Z uzlu</label>
                         <select class="form-select form-select-sm" id="spSource">
                             {% for n in nodes %}
@@ -256,7 +320,7 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-4">
+                    <div class="col-3">
                         <label class="form-label small text-muted mb-1">Do uzlu</label>
                         <select class="form-select form-select-sm" id="spTarget">
                             {% for n in nodes %}
@@ -264,9 +328,22 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-4">
+                    <div class="col-3">
+                        <label class="form-label small text-muted mb-1">Typ cesty</label>
+                        <select class="form-select form-select-sm" id="spMode">
+                            <option value="dijkstra" selected>Nejkratší (Dijkstra)</option>
+                            <option value="moore">Moorův (hrany)</option>
+                            <option value="bellman_ford">Bellman–Ford</option>
+                            <option value="widest">Nejširší (Max-Min)</option>
+                            <option value="safest">Nejbezpečnější</option>
+                            {% if graph.properties.is_directed and graph.properties.is_acyclic %}
+                            <option value="longest">Nejdelší (DAG)</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="col-3">
                         <button type="button" class="btn btn-outline-primary btn-sm w-100" id="btnRecalcSp">
-                            <i class="bi bi-calculator me-1"></i>Přepočítat
+                            <i class="bi bi-calculator me-1"></i>Spočítat
                         </button>
                     </div>
                 </div>
@@ -274,22 +351,27 @@
                 <div id="spResultContainer">
                     {% set sp = graph.algorithms.shortest_path %}
                     {% if sp.error %}
-                    <div class="alert alert-warning small mb-0">{{ sp.error }}</div>
+                    <div class="alert alert-warning small mb-2">{{ sp.error }}</div>
                     {% else %}
-                    <p><strong>Cesta:</strong>
+                    <p class="mb-1"><strong>Nejkratší cesta (Dijkstra):</strong>
                         <span class="font-monospace">{{ sp.path | join(' → ') }}</span>
+                        <span class="badge bg-primary ms-1">d = {{ sp.distance }}</span>
                     </p>
-                    <p><strong>Vzdálenost:</strong>
-                        <span class="badge bg-primary fs-6">{{ sp.distance }}</span>
-                    </p>
-                    {% if sp.steps %}
-                    <p class="mb-1"><strong>Kroky:</strong></p>
-                    <ol class="small mb-0">
-                        {% for step in sp.steps %}
-                        <li class="font-monospace">{{ step }}</li>
-                        {% endfor %}
-                    </ol>
                     {% endif %}
+                </div>
+                <hr class="my-2">
+                <div class="small">
+                    {% if graph.algorithms.moore is defined and not graph.algorithms.moore.error %}
+                    <div class="mb-1"><strong>Moorův algoritmus (nejméně hran):</strong> <span class="font-monospace">{{ graph.algorithms.moore.path_labels | join(' → ') }}</span> <span class="badge bg-secondary">{{ graph.algorithms.moore.distance }} hran</span></div>
+                    {% endif %}
+                    {% if graph.algorithms.widest_path is defined and not graph.algorithms.widest_path.error %}
+                    <div class="mb-1"><strong>Nejširší cesta (Max-Min):</strong> <span class="font-monospace">{{ graph.algorithms.widest_path.path_labels | join(' → ') }}</span> <span class="badge bg-info text-dark">šířka = {{ graph.algorithms.widest_path.bottleneck }}</span></div>
+                    {% endif %}
+                    {% if graph.algorithms.safest_path is defined and not graph.algorithms.safest_path.error %}
+                    <div class="mb-1"><strong>Nejbezpečnější cesta:</strong> <span class="font-monospace">{{ graph.algorithms.safest_path.path_labels | join(' → ') }}</span> <span class="badge bg-success">{{ graph.algorithms.safest_path.reliability_percent }} %</span></div>
+                    {% endif %}
+                    {% if graph.algorithms.longest_path is defined and not graph.algorithms.longest_path.error %}
+                    <div class="mb-0"><strong>Nejdelší cesta v DAG:</strong> <span class="font-monospace">{{ graph.algorithms.longest_path.global_path_labels | join(' → ') }}</span> <span class="badge bg-danger">délka = {{ graph.algorithms.longest_path.global_length }}</span></div>
                     {% endif %}
                 </div>
             </div>
@@ -297,36 +379,128 @@
     </div>
     {% endif %}
 
-    {% if graph.algorithms.mst is defined %}
+    {% if graph.algorithms.mst is defined or graph.algorithms.spanning_tree_count is defined %}
     <div class="col-lg-6">
         <div class="card bg-white shadow-sm border-light-subtle h-100">
             <div class="card-header border-light-subtle">
-                <h6 class="mb-0"><i class="bi bi-tree me-2"></i>Minimální kostra (MST — Kruskal)</h6>
+                <h6 class="mb-0"><i class="bi bi-tree me-2"></i>Stromy a kostry (Cvičení 3: Kirchhoff, Kruskal, Jarník–Prim, Max. kostra)</h6>
             </div>
-            <div class="card-body">
+            <div class="card-body small">
+                {% if graph.algorithms.spanning_tree_count is defined and not graph.algorithms.spanning_tree_count.error %}
+                <p class="mb-2">
+                    <strong>Celkový počet koster grafu (Kirchhoff / det L'):</strong>
+                    <span class="badge bg-primary fs-6">{{ graph.algorithms.spanning_tree_count.count }}</span>
+                    {% if graph.algorithms.spanning_tree_count.cayley_note %}
+                    <br><span class="text-muted">{{ graph.algorithms.spanning_tree_count.cayley_note }}</span>
+                    {% endif %}
+                </p>
+                {% endif %}
+
+                {% if graph.algorithms.mst is defined %}
                 {% set mst = graph.algorithms.mst %}
                 {% if mst.error %}
-                <div class="alert alert-warning small mb-0">{{ mst.error }}</div>
+                <div class="alert alert-warning small mb-2">{{ mst.error }}</div>
                 {% else %}
-                <p><strong>Celková váha:</strong>
-                    <span class="badge bg-success fs-6">{{ mst.total_weight }}</span>
+                <p class="mb-1"><strong>Minimální kostra (Kruskal):</strong>
+                    <span class="badge bg-success fs-6">Váha {{ mst.total_weight }}</span>
                 </p>
-                <p class="mb-1"><strong>Hrany kostry:</strong></p>
-                <table class="table  table-sm small">
-                    <thead>
-                        <tr><th>Z</th><th>Do</th><th>Váha</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for edge in mst.tree_edges %}
-                        <tr>
-                            <td class="font-monospace">u{{ edge.source }}</td>
-                            <td class="font-monospace">u{{ edge.target }}</td>
-                            <td><span class="badge bg-primary">{{ edge.weight }}</span></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <div class="font-monospace bg-light p-2 rounded border mb-2">
+                    {% for edge in mst.tree_edges %}{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.source] if edge.source < 26 else "u" ~ edge.source }}–{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.target] if edge.target < 26 else "u" ~ edge.target }} ({{ edge.weight }}){% if not loop.last %}, {% endif %}{% endfor %}
+                </div>
                 {% endif %}
+                {% endif %}
+
+                {% if graph.algorithms.prim_mst is defined and not graph.algorithms.prim_mst.error %}
+                <p class="mb-1"><strong>Jarníkův–Primův–Dijkstrův algoritmus (pořadí hran):</strong>
+                    <span class="badge bg-success">Váha {{ graph.algorithms.prim_mst.total_weight }}</span>
+                </p>
+                <div class="font-monospace bg-light p-2 rounded border mb-2">
+                    {% for edge in graph.algorithms.prim_mst.tree_edges %}{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.source] if edge.source < 26 else "u" ~ edge.source }}–{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.target] if edge.target < 26 else "u" ~ edge.target }} ({{ edge.weight }}){% if not loop.last %} → {% endif %}{% endfor %}
+                </div>
+                {% endif %}
+
+                {% if graph.algorithms.max_spanning_tree is defined and not graph.algorithms.max_spanning_tree.error %}
+                <p class="mb-1"><strong>Maximální kostra grafu:</strong>
+                    <span class="badge bg-warning text-dark">Váha {{ graph.algorithms.max_spanning_tree.total_weight }}</span>
+                </p>
+                <div class="font-monospace bg-light p-2 rounded border mb-2">
+                    {% for edge in graph.algorithms.max_spanning_tree.tree_edges %}{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.source] if edge.source < 26 else "u" ~ edge.source }}–{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.target] if edge.target < 26 else "u" ~ edge.target }} ({{ edge.weight }}){% if not loop.last %}, {% endif %}{% endfor %}
+                </div>
+                {% endif %}
+
+                {% if graph.algorithms.tree_traversals is defined and not graph.algorithms.tree_traversals.error %}
+                {% set tt = graph.algorithms.tree_traversals %}
+                <hr class="my-2">
+                <div class="fw-semibold mb-1">Průchody stromem z kořene {{ tt.root_label }}{% if tt.on_bfs_tree %} <span class="text-muted fw-normal">(na BFS kostře)</span>{% endif %}:</div>
+                <div class="font-monospace">
+                    <div><strong>level-order:</strong> {{ tt.level_order | join(', ') }}</div>
+                    <div><strong>pre-order:</strong> {{ tt.pre_order | join(', ') }}</div>
+                    <div><strong>in-order:</strong> {{ tt.in_order | join(', ') }}</div>
+                    <div><strong>post-order:</strong> {{ tt.post_order | join(', ') }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if graph.algorithms.cpm is defined and not graph.algorithms.cpm.error %}
+    {% set cpm = graph.algorithms.cpm %}
+    <div class="col-12">
+        <div class="card bg-white shadow-sm border-danger-subtle">
+            <div class="card-header bg-danger bg-opacity-10 border-danger-subtle d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 text-danger-emphasis"><i class="bi bi-calendar-range me-2"></i>Metoda kritické cesty — CPM (Cvičení 4: Síťový graf projektu)</h6>
+                <span class="badge bg-danger fs-6">Doba trvání projektu: {{ cpm.project_duration }}</span>
+            </div>
+            <div class="card-body small">
+                <p class="mb-2">
+                    <strong>Kritická cesta:</strong>
+                    {% for cp in cpm.critical_paths_labels %}
+                    <span class="badge bg-danger font-monospace me-1">{{ cp | join(' → ') }}</span>
+                    {% endfor %}
+                    <span class="ms-2 text-muted">Kritické uzly (R = 0): <strong class="text-dark">{{ cpm.critical_nodes_labels | join(', ') }}</strong></span>
+                </p>
+                <div class="row g-3">
+                    <div class="col-lg-5 overflow-auto">
+                        <div class="fw-semibold mb-1">Termíny uzlů (chod vpřed Tᵐ / chod vzad Tᵖ):</div>
+                        <table class="table table-sm table-bordered text-center mb-0">
+                            <thead class="table-light">
+                                <tr><th>Uzel</th><th>Tᵐ</th><th>Tᵖ</th><th>Rezerva R</th><th>Kritický</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for nr in cpm.node_table %}
+                                <tr class="{{ 'table-danger' if nr.is_critical else '' }}">
+                                    <td class="font-monospace fw-semibold">{{ nr.dual_label }}</td>
+                                    <td>{{ nr.tm }}</td>
+                                    <td>{{ nr.tp }}</td>
+                                    <td class="fw-bold">{{ nr.reserve }}</td>
+                                    <td>{{ 'ANO' if nr.is_critical else 'Ne' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-lg-7 overflow-auto">
+                        <div class="fw-semibold mb-1">Časové rezervy činností (celková Rᶜ, volná Rᵛ, nezávislá Rⁿ):</div>
+                        <table class="table table-sm table-bordered text-center mb-0">
+                            <thead class="table-light">
+                                <tr><th>Činnost</th><th>Trvání t</th><th>Rᶜ</th><th>Rᵛ</th><th>Rⁿ</th><th>Kritická</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for act in cpm.activity_table %}
+                                <tr class="{{ 'table-danger' if act.is_critical else '' }}">
+                                    <td class="font-monospace fw-semibold">{{ act.label }}: {{ act.source_label }} → {{ act.target_label }}</td>
+                                    <td>{{ act.duration }}</td>
+                                    <td class="fw-bold">{{ act.rc }}</td>
+                                    <td>{{ act.rv }}</td>
+                                    <td>{{ act.rn }}</td>
+                                    <td>{% if act.is_critical %}<span class="badge bg-danger">ANO</span>{% else %}Ne{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -447,12 +621,32 @@
                 </p>
                 {% endif %}
                 {% if mf.min_cut_edges %}
-                <p class="small mb-0">
+                <p class="small mb-2">
                     <strong>Kritické hrany řezu:</strong>
                     {% for ce in mf.min_cut_edges %}
                     <span class="badge bg-light text-dark border font-monospace">u{{ ce.source }}→u{{ ce.target }} (kap. {{ ce.capacity }})</span>
                     {% endfor %}
                 </p>
+                {% endif %}
+                {% if mf.augmenting_paths %}
+                <div class="small fw-semibold mb-1">Zlepšující polocesty (Edmonds–Karp):</div>
+                <div class="table-responsive" style="max-height: 180px;">
+                    <table class="table table-sm table-bordered mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>#</th><th>Zlepšující polocesta</th><th class="text-center">δ</th><th class="text-center">Σ tok</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for ap in mf.augmenting_paths %}
+                            <tr>
+                                <td class="text-center">{{ ap.step }}.</td>
+                                <td class="font-monospace">{{ ap.path_signed }}</td>
+                                <td class="text-center fw-bold text-success">+{{ ap.bottleneck }}</td>
+                                <td class="text-center">{{ ap.cumulative_flow }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
                 {% endif %}
                 {% endif %}
             </div>
@@ -464,24 +658,39 @@
     <div class="col-lg-6">
         <div class="card bg-white shadow-sm border-light-subtle h-100">
             <div class="card-header border-light-subtle">
-                <h6 class="mb-0"><i class="bi bi-palette me-2"></i>Barvení grafu (Welsh-Powell / Greedy)</h6>
+                <h6 class="mb-0"><i class="bi bi-palette me-2"></i>Barvení grafu — uzlové χ(G) a hranové χ<sub>H</sub>(G) (TGR09)</h6>
             </div>
-            <div class="card-body">
+            <div class="card-body small">
                 {% set col = graph.algorithms.coloring %}
                 {% if col.error %}
-                <div class="alert alert-warning small mb-0">{{ col.error }}</div>
+                <div class="alert alert-warning small mb-2">{{ col.error }}</div>
                 {% else %}
-                <p><strong>Počet použitých barev (horní odhad $\chi(G)$):</strong>
+                <p class="mb-1"><strong>Uzlové barvení — odhad χ(G):</strong>
                     <span class="badge bg-primary fs-6">{{ col.chromatic_number }}</span>
                 </p>
                 {% if col.color_classes %}
                 {% for cname, cnodes in col.color_classes.items() %}
-                <div class="small mb-1">
+                <div class="mb-1">
                     <strong>{{ cname }}:</strong>
                     <span class="font-monospace">{{ cnodes | join(', ') }}</span>
                 </div>
                 {% endfor %}
                 {% endif %}
+                {% endif %}
+
+                {% if graph.algorithms.edge_coloring is defined and not graph.algorithms.edge_coloring.error %}
+                {% set ec = graph.algorithms.edge_coloring %}
+                <hr class="my-2">
+                <p class="mb-1"><strong>Hranové barvení — chromatický index χ<sub>H</sub>(G):</strong>
+                    <span class="badge bg-info text-dark fs-6">{{ ec.chromatic_index }}</span>
+                    <span class="text-muted ms-1">(Δ = {{ ec.max_degree_delta }}, Vizing: {{ ec.max_degree_delta }} až {{ ec.vizing_bound }})</span>
+                </p>
+                {% for cname, cedges in ec.color_classes.items() %}
+                <div class="mb-1">
+                    <strong>{{ cname }}:</strong>
+                    <span class="font-monospace">{{ cedges | join(', ') }}</span>
+                </div>
+                {% endfor %}
                 {% endif %}
             </div>
         </div>
@@ -615,6 +824,119 @@
         </div>
     </div>
     {% endif %}
+
+    {% if graph.algorithms.chinese_postman is defined %}
+    <div class="col-lg-6">
+        <div class="card bg-white shadow-sm border-light-subtle h-100">
+            <div class="card-header border-light-subtle">
+                <h6 class="mb-0"><i class="bi bi-envelope-paper me-2"></i>Problém čínského pošťáka (TGR06)</h6>
+            </div>
+            <div class="card-body small">
+                {% set cpp = graph.algorithms.chinese_postman %}
+                {% if cpp.error %}
+                <div class="alert alert-warning small mb-0">{{ cpp.error }}</div>
+                {% else %}
+                <p class="mb-1">
+                    <strong>Optimální celková délka sledu:</strong>
+                    <span class="badge bg-success fs-6">{{ cpp.total_cost }}</span>
+                    <span class="text-muted ms-2">(původní hrany: {{ cpp.original_weight }}, zdvojené: +{{ cpp.extra_cost }})</span>
+                </p>
+                <p class="mb-1">
+                    <strong>Uzly lichého stupně:</strong>
+                    <span class="font-monospace">{{ cpp.odd_nodes_labels | join(', ') if cpp.odd_nodes_labels else 'Žádné (graf je již Eulerovský)' }}</span>
+                </p>
+                {% if cpp.paired_paths %}
+                <div class="mb-2">
+                    <strong>Minimální párování lichých uzlů:</strong>
+                    {% for pp in cpp.paired_paths %}
+                    <span class="badge bg-light text-dark border font-monospace me-1">{{ pp.pair }}: {{ pp.path_labels | join('→') }} ({{ pp.cost }})</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="p-2 bg-light border rounded font-monospace" style="max-height: 90px; overflow-y: auto;">
+                    {{ cpp.tour_labels | join(' → ') }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if graph.algorithms.tsp is defined %}
+    <div class="col-lg-6">
+        <div class="card bg-white shadow-sm border-light-subtle h-100">
+            <div class="card-header border-light-subtle">
+                <h6 class="mb-0"><i class="bi bi-globe-europe-africa me-2"></i>Problém obchodního cestujícího — TSP (TGR06)</h6>
+            </div>
+            <div class="card-body small">
+                {% set tsp = graph.algorithms.tsp %}
+                {% if tsp.error %}
+                <div class="alert alert-warning small mb-0">{{ tsp.error }}</div>
+                {% elif not tsp.has_hamilton_tour %}
+                <div class="text-muted">Graf neobsahuje uzavřený Hamiltonovský okruh (TSP nemá řešení).</div>
+                {% else %}
+                {% if tsp.optimal_cost is not none %}
+                <p class="mb-1">
+                    <strong>Exaktní optimum (Held–Karp):</strong>
+                    <span class="badge bg-success fs-6">Délka {{ tsp.optimal_cost }}</span>
+                </p>
+                <div class="p-2 bg-light border rounded font-monospace mb-2">{{ tsp.optimal_cycle_labels | join(' → ') }}</div>
+                {% endif %}
+                {% if tsp.heuristic_cost is not none %}
+                <p class="mb-1">
+                    <strong>Heuristika nejbližšího souseda:</strong>
+                    <span class="badge bg-secondary">Délka {{ tsp.heuristic_cost }}</span>
+                    {% if tsp.approximation_ratio %}<span class="text-muted ms-1">(poměr k optimu: {{ tsp.approximation_ratio }}×)</span>{% endif %}
+                </p>
+                <div class="p-2 bg-light border rounded font-monospace">{{ tsp.heuristic_cycle_labels | join(' → ') }}</div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if graph.algorithms.matching is defined %}
+    <div class="col-lg-6">
+        <div class="card bg-white shadow-sm border-light-subtle h-100">
+            <div class="card-header border-light-subtle">
+                <h6 class="mb-0"><i class="bi bi-link me-2"></i>Párování a pokrytí — König / Přiřazovací problém (TGR08)</h6>
+            </div>
+            <div class="card-body small">
+                {% set mt = graph.algorithms.matching %}
+                {% if mt.error %}
+                <div class="alert alert-warning small mb-0">{{ mt.error }}</div>
+                {% else %}
+                <p class="mb-1">
+                    <strong>Největší párování ν(G):</strong>
+                    <span class="badge bg-primary fs-6">{{ mt.max_matching_size }} hran</span>
+                    <span class="badge {{ 'bg-success' if mt.is_perfect_matching else 'bg-secondary' }} ms-1">{{ 'Perfektní párování' if mt.is_perfect_matching else 'Neperfektní' }}</span>
+                </p>
+                <div class="font-monospace bg-light p-2 rounded border mb-2">{{ mt.max_matching_edges | join(', ') if mt.max_matching_edges else '∅' }}</div>
+                {% if mt.min_vertex_cover is not none %}
+                <p class="mb-1">
+                    <strong>Minimální uzlové pokrytí (Königova věta — bipartitní graf):</strong>
+                    <span class="badge bg-info text-dark">{{ mt.min_vertex_cover_size }} uzlů</span>
+                    <span class="font-monospace ms-1">{ {{- mt.min_vertex_cover | join(', ') -}} }</span>
+                </p>
+                {% endif %}
+                {% if mt.assignment_edges %}
+                <p class="mb-0">
+                    <strong>Přiřazovací problém (Maďarský / min. vážené perfektní párování):</strong>
+                    <span class="badge bg-success">Cena {{ mt.assignment_total }}</span>
+                    <span class="font-monospace ms-1">{% for ae in mt.assignment_edges %}{{ ae.pair }} ({{ ae.weight }}){% if not loop.last %}, {% endif %}{% endfor %}</span>
+                </p>
+                {% elif mt.max_weight_matching_total is not none %}
+                <p class="mb-0">
+                    <strong>Maximální vážené párování:</strong>
+                    <span class="badge bg-secondary">Váha {{ mt.max_weight_matching_total }}</span>
+                </p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endif %}
 
@@ -656,63 +978,284 @@
     </div>
 </div>
 
-<!-- Matice sousednosti -->
-<h3 class="mt-5 mb-3"><i class="bi bi-grid-3x3 me-2"></i>Matice sousednosti</h3>
-<div class="card bg-white shadow-sm border-light-subtle">
-    <div class="card-body overflow-auto">
-        <table class="table  table-sm table-bordered text-center small mb-0">
-            <thead>
-                <tr>
-                    <th class="bg-light border-bottom border-end"></th>
-                    {% for i in range(graph.adjacency_matrix | length) %}
-                    <th class="bg-light border-bottom text-dark font-monospace text-center px-1" style="min-width: 48px">{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] if i < 26 else "u" ~ i }} ({{ i }})</th>
-                    {% endfor %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for row_idx in range(graph.adjacency_matrix | length) %}
-                <tr>
-                    <th class="bg-light border-end text-dark font-monospace align-middle text-nowrap">{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[row_idx] if row_idx < 26 else "u" ~ row_idx }} ({{ row_idx }})</th>
-                    {% for val in graph.adjacency_matrix[row_idx] %}
-                    <td class="align-middle {% if val != 0 %}table-primary fw-medium px-1{% else %}text-muted px-1{% endif %}" style="min-width: 32px">
-                        {{ val | int if val == val | int else val }}
-                    </td>
-                    {% endfor %}
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Seznam hran -->
-<h3 class="mt-5 mb-3"><i class="bi bi-list-ul me-2"></i>Seznam hran</h3>
+<!-- Reprezentace grafu (Cvičení 2 — všech 9 matic a seznamů) -->
+{% set rep = graph.algorithms.representations if (graph.algorithms is defined and graph.algorithms.representations is defined) else none %}
+<h3 class="mt-5 mb-3"><i class="bi bi-grid-3x3 me-2"></i>Reprezentace grafu — matice a seznamy (Cvičení 2)</h3>
 <div class="card bg-white shadow-sm border-light-subtle mb-4">
-    <div class="card-body">
-        <table class="table  table-sm mb-0">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Z uzlu</th>
-                    <th>Do uzlu</th>
-                    {% if graph.config.weighted %}
-                    <th>Váha</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for edge in graph.edge_list %}
-                <tr>
-                    <td class="text-muted fw-medium border-end bg-light">h{{ loop.index }}</td>
-                    <td class="font-monospace">{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.source] if edge.source < 26 else "u" ~ edge.source }} ({{ edge.source }})</td>
-                    <td class="font-monospace">{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.target] if edge.target < 26 else "u" ~ edge.target }} ({{ edge.target }})</td>
-                    {% if graph.config.weighted %}
-                    <td><span class="badge bg-primary">{{ edge.weight }}</span></td>
-                    {% endif %}
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="card-header border-light-subtle">
+        <ul class="nav nav-tabs card-header-tabs small" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-adj" type="button">1. Matice sousednosti A</button></li>
+            {% if rep %}
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-sign" type="button">2. Znaménková</button></li>
+            {% if rep.adjacency_power_2 %}
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-pow" type="button">3. Mocniny A² & A³</button></li>
+            {% endif %}
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-inc" type="button">4. Matice incidence</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dist" type="button">5. Matice délek D⁽⁰⁾ / D⁽ⁿ⁾</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-pred" type="button">6. Matice předchůdců P</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-lap" type="button">7. Laplaceova matice L</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-lists" type="button">8. Seznam sousedů & inc. hran</button></li>
+            {% endif %}
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-edges" type="button">9. Seznam hran</button></li>
+        </ul>
+    </div>
+    <div class="card-body overflow-auto">
+        <div class="tab-content">
+            <!-- 1. Matice sousednosti -->
+            <div class="tab-pane fade show active" id="tab-adj">
+                <table class="table table-sm table-bordered text-center small mb-0">
+                    <thead>
+                        <tr>
+                            <th class="bg-light border-bottom border-end">A<sub>G</sub></th>
+                            {% for i in range(graph.adjacency_matrix | length) %}
+                            <th class="bg-light border-bottom text-dark font-monospace text-center px-1" style="min-width: 44px">{{ rep.node_labels[i] if rep else (("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] if i < 26 else "u" ~ i) ~ " (" ~ i ~ ")") }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row_idx in range(graph.adjacency_matrix | length) %}
+                        <tr>
+                            <th class="bg-light border-end text-dark font-monospace align-middle text-nowrap">{{ rep.node_labels[row_idx] if rep else (("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[row_idx] if row_idx < 26 else "u" ~ row_idx) ~ " (" ~ row_idx ~ ")") }}</th>
+                            {% for val in graph.adjacency_matrix[row_idx] %}
+                            <td class="align-middle {% if val != 0 %}table-primary fw-medium px-1{% else %}text-muted px-1{% endif %}" style="min-width: 32px">
+                                {{ val | int if val == val | int else val }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if rep %}
+            <!-- 2. Znaménková matice -->
+            <div class="tab-pane fade" id="tab-sign">
+                <p class="small text-muted mb-2">Znaménková matice: <code>+1</code> = hrana vede z řádku do sloupce, <code>-1</code> = opačný směr, <code>±1</code> = obousměrná hrana.</p>
+                <table class="table table-sm table-bordered text-center small mb-0">
+                    <thead>
+                        <tr><th class="bg-light">Sign</th>{% for lbl in rep.node_labels %}<th class="bg-light font-monospace">{{ lbl }}</th>{% endfor %}</tr>
+                    </thead>
+                    <tbody>
+                        {% for r in range(rep.sign_matrix | length) %}
+                        <tr>
+                            <th class="bg-light font-monospace text-nowrap">{{ rep.node_labels[r] }}</th>
+                            {% for val in rep.sign_matrix[r] %}
+                            <td class="font-monospace {% if val == '+1' %}table-success fw-semibold{% elif val == '-1' %}table-danger{% elif val == '±1' %}table-warning fw-semibold{% else %}text-muted{% endif %}">{{ val }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 3. Mocniny A^2 a A^3 -->
+            {% if rep.adjacency_power_2 %}
+            <div class="tab-pane fade" id="tab-pow">
+                <p class="small text-muted mb-2">Prvek <code>(i, j)</code> matice A² resp. A³ udává přesný počet sledů délky 2 resp. 3 z uzlu <code>i</code> do uzlu <code>j</code> (TGR02 str. 8).</p>
+                <div class="row g-3">
+                    <div class="col-xl-6 overflow-auto">
+                        <div class="fw-semibold small mb-1">Druhá mocnina A<sub>G</sub>² (sledy délky 2):</div>
+                        <table class="table table-sm table-bordered text-center small mb-0">
+                            <thead><tr><th class="bg-light">A²</th>{% for lbl in rep.node_short_labels %}<th class="bg-light font-monospace">{{ lbl }}</th>{% endfor %}</tr></thead>
+                            <tbody>
+                                {% for r in range(rep.adjacency_power_2 | length) %}
+                                <tr>
+                                    <th class="bg-light font-monospace">{{ rep.node_short_labels[r] }}</th>
+                                    {% for val in rep.adjacency_power_2[r] %}
+                                    <td class="{% if val > 0 %}table-info fw-semibold{% else %}text-muted{% endif %}">{{ val }}</td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-xl-6 overflow-auto">
+                        <div class="fw-semibold small mb-1">Třetí mocnina A<sub>G</sub>³ (sledy délky 3):</div>
+                        <table class="table table-sm table-bordered text-center small mb-0">
+                            <thead><tr><th class="bg-light">A³</th>{% for lbl in rep.node_short_labels %}<th class="bg-light font-monospace">{{ lbl }}</th>{% endfor %}</tr></thead>
+                            <tbody>
+                                {% for r in range(rep.adjacency_power_3 | length) %}
+                                <tr>
+                                    <th class="bg-light font-monospace">{{ rep.node_short_labels[r] }}</th>
+                                    {% for val in rep.adjacency_power_3[r] %}
+                                    <td class="{% if val > 0 %}table-info fw-semibold{% else %}text-muted{% endif %}">{{ val }}</td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 4. Matice incidence -->
+            <div class="tab-pane fade" id="tab-inc">
+                <p class="small text-muted mb-2">Matice incidence (|U| × |H|): <code>+1</code> výstupní / incidentní hrana, <code>-1</code> vstupní hrana (u orientovaného), <code>2</code> smyčka, <code>0</code> neincidentní (TGR02 str. 9–11).</p>
+                <table class="table table-sm table-bordered text-center small mb-0">
+                    <thead>
+                        <tr><th class="bg-light">U \ H</th>{% for elbl in rep.edge_labels %}<th class="bg-light font-monospace">{{ elbl }}</th>{% endfor %}</tr>
+                    </thead>
+                    <tbody>
+                        {% for r in range(rep.incidence_matrix | length) %}
+                        <tr>
+                            <th class="bg-light font-monospace text-nowrap">{{ rep.node_labels[r] }}</th>
+                            {% for val in rep.incidence_matrix[r] %}
+                            <td class="font-monospace {% if val == 1 %}table-success fw-semibold{% elif val == -1 %}table-danger fw-semibold{% elif val == 2 %}table-warning fw-bold{% else %}text-muted{% endif %}">{{ '+1' if val == 1 and graph.properties.is_directed else val }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 5. Matice délek D^(0) a Floyd-Warshall D^(n) -->
+            <div class="tab-pane fade" id="tab-dist">
+                <div class="row g-3">
+                    <div class="col-xl-6 overflow-auto">
+                        <div class="fw-semibold small mb-1">Výchozí matice délek D<sup>(0)</sup> (přímé hrany):</div>
+                        <table class="table table-sm table-bordered text-center small mb-0">
+                            <thead><tr><th class="bg-light">D⁽⁰⁾</th>{% for lbl in rep.node_short_labels %}<th class="bg-light font-monospace">{{ lbl }}</th>{% endfor %}</tr></thead>
+                            <tbody>
+                                {% for r in range(rep.distance_matrix_initial | length) %}
+                                <tr>
+                                    <th class="bg-light font-monospace">{{ rep.node_short_labels[r] }}</th>
+                                    {% for val in rep.distance_matrix_initial[r] %}
+                                    <td class="{% if val != '∞' and val != 0 %}table-primary fw-semibold{% elif val == 0 %}bg-light{% else %}text-muted{% endif %}">{{ val }}</td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-xl-6 overflow-auto">
+                        <div class="fw-semibold small mb-1">Matice nejkratších vzdáleností D<sup>(n)</sup> (Floyd–Warshall):</div>
+                        {% if rep.floyd_warshall and not rep.floyd_warshall.error %}
+                        <table class="table table-sm table-bordered text-center small mb-0">
+                            <thead><tr><th class="bg-light">D⁽ⁿ⁾</th>{% for lbl in rep.node_short_labels %}<th class="bg-light font-monospace">{{ lbl }}</th>{% endfor %}</tr></thead>
+                            <tbody>
+                                {% for r in range(rep.floyd_warshall.distance_matrix | length) %}
+                                <tr>
+                                    <th class="bg-light font-monospace">{{ rep.node_short_labels[r] }}</th>
+                                    {% for val in rep.floyd_warshall.distance_matrix[r] %}
+                                    <td class="{% if val != '∞' and val != 0 %}table-success fw-semibold{% elif val == 0 %}bg-light{% else %}text-muted{% endif %}">{{ val }}</td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <div class="alert alert-warning small mb-0">{{ rep.floyd_warshall.error if rep.floyd_warshall else 'Nedostupné' }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Matice předchůdců P -->
+            <div class="tab-pane fade" id="tab-pred">
+                <p class="small text-muted mb-2">Matice předchůdců <code>P[i][j]</code> udává bezprostředního předchůdce uzlu <code>j</code> na nejkratší cestě z uzlu <code>i</code> (Floyd–Warshall).</p>
+                {% if rep.floyd_warshall and not rep.floyd_warshall.error %}
+                <table class="table table-sm table-bordered text-center small mb-0">
+                    <thead><tr><th class="bg-light">P</th>{% for lbl in rep.node_labels %}<th class="bg-light font-monospace">{{ lbl }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                        {% for r in range(rep.floyd_warshall.predecessor_matrix | length) %}
+                        <tr>
+                            <th class="bg-light font-monospace text-nowrap">{{ rep.node_labels[r] }}</th>
+                            {% for val in rep.floyd_warshall.predecessor_matrix[r] %}
+                            <td class="font-monospace {% if val != '—' %}table-info fw-semibold{% else %}text-muted{% endif %}">{{ val }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="alert alert-warning small mb-0">{{ rep.floyd_warshall.error if rep.floyd_warshall else 'Nedostupné' }}</div>
+                {% endif %}
+            </div>
+
+            <!-- 7. Laplaceova matice L -->
+            <div class="tab-pane fade" id="tab-lap">
+                <p class="small text-muted mb-2">Laplaceova matice L<sub>G</sub> = D − A (podkladový neorientovaný graf bez smyček). Determinant libovolné (n−1)×(n−1) podmatice dává přesný počet koster grafu τ(G) = <strong>{{ graph.algorithms.spanning_tree_count.count if graph.algorithms.spanning_tree_count is defined else '—' }}</strong>.</p>
+                <table class="table table-sm table-bordered text-center small mb-0">
+                    <thead><tr><th class="bg-light">L<sub>G</sub></th>{% for lbl in rep.node_labels %}<th class="bg-light font-monospace">{{ lbl }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                        {% for r in range(rep.laplacian_matrix | length) %}
+                        <tr>
+                            <th class="bg-light font-monospace text-nowrap">{{ rep.node_labels[r] }}</th>
+                            {% for val in rep.laplacian_matrix[r] %}
+                            <td class="font-monospace {% if val > 0 %}table-primary fw-bold{% elif val < 0 %}table-warning{% else %}text-muted{% endif %}">{{ val }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 8. Tabulka incidentních hran & Seznam sousedů -->
+            <div class="tab-pane fade" id="tab-lists">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="fw-semibold small mb-1">Tabulka incidentních hran (Úloha 7, TGR02 str. 12):</div>
+                        <table class="table table-sm table-bordered small mb-0">
+                            <thead class="table-light"><tr><th>Uzel</th><th>Vycházející H⁺</th><th>Vcházející H⁻</th><th>Všechny H</th></tr></thead>
+                            <tbody>
+                                {% for row in rep.incident_edges_table %}
+                                <tr>
+                                    <th class="bg-light font-monospace">{{ row.node }}</th>
+                                    <td class="font-monospace">{{ row.out_edges | join(', ') if row.out_edges else '∅' }}</td>
+                                    <td class="font-monospace">{{ row.in_edges | join(', ') if row.in_edges else '∅' }}</td>
+                                    <td class="font-monospace">{{ row.incident_edges | join(', ') if row.incident_edges else '∅' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="fw-semibold small mb-1">Seznam sousedů (Úloha 8):</div>
+                        <table class="table table-sm table-bordered small mb-0">
+                            <thead class="table-light"><tr><th style="width: 110px;">Uzel</th><th>Sousedé / následníci</th></tr></thead>
+                            <tbody>
+                                {% for row in rep.adjacency_list %}
+                                <tr>
+                                    <th class="bg-light font-monospace">{{ row.node }}</th>
+                                    <td class="font-monospace">{{ row.neighbors | join(', ') if row.neighbors else '∅' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 9. Seznam hran -->
+            <div class="tab-pane fade" id="tab-edges">
+                <table class="table table-sm mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Označení</th>
+                            <th>Z uzlu</th>
+                            <th>Do uzlu</th>
+                            {% if graph.config.weighted %}
+                            <th>Váha</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for edge in graph.edge_list %}
+                        <tr>
+                            <td class="text-muted fw-medium border-end bg-light font-monospace">{{ edge.label if edge.label else 'h' ~ loop.index }}</td>
+                            <td class="font-monospace">{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.source] if edge.source < 26 else "u" ~ edge.source }} ({{ edge.source }})</td>
+                            <td class="font-monospace">{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[edge.target] if edge.target < 26 else "u" ~ edge.target }} ({{ edge.target }})</td>
+                            {% if graph.config.weighted %}
+                            <td><span class="badge bg-primary">{{ edge.weight }}</span></td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 <!-- Definice grafu ve formátu .tg -->
@@ -756,24 +1299,38 @@ document.addEventListener("DOMContentLoaded", function() {
     const btnRecalcSp = document.getElementById("btnRecalcSp");
     const spSource = document.getElementById("spSource");
     const spTarget = document.getElementById("spTarget");
+    const spMode = document.getElementById("spMode");
     const spResultContainer = document.getElementById("spResultContainer");
     if (btnRecalcSp && spSource && spTarget && spResultContainer) {
         btnRecalcSp.addEventListener("click", async function() {
             const src = spSource.value;
             const tgt = spTarget.value;
+            const mode = spMode ? spMode.value : "dijkstra";
             btnRecalcSp.disabled = true;
             try {
-                const res = await fetch(`/api/graph/{{ graph.graph_id }}/shortest_path?source=${src}&target=${tgt}`);
+                const res = await fetch(`/api/graph/{{ graph.graph_id }}/shortest_path?source=${src}&target=${tgt}&mode=${mode}`);
                 const data = await res.json();
                 if (data.error) {
                     spResultContainer.innerHTML = `<div class="alert alert-warning small mb-0">${data.error}</div>`;
+                } else if (mode === "widest") {
+                    const pStr = (data.path_labels || data.path || []).join(' → ');
+                    spResultContainer.innerHTML = `<p class="mb-1"><strong>Nejširší cesta (Max-Min):</strong> <span class="font-monospace">${pStr}</span> <span class="badge bg-info text-dark ms-1">šířka = ${data.bottleneck}</span></p>`;
+                } else if (mode === "safest") {
+                    const pStr = (data.path_labels || data.path || []).join(' → ');
+                    spResultContainer.innerHTML = `<p class="mb-1"><strong>Nejbezpečnější cesta:</strong> <span class="font-monospace">${pStr}</span> <span class="badge bg-success ms-1">${data.reliability_percent} %</span></p><div class="small text-muted">${data.mode_note || ''}</div>`;
+                } else if (mode === "longest") {
+                    const pStr = (data.path_labels && data.path_labels.length) ? data.path_labels.join(' → ') : 'Nedosažitelné';
+                    spResultContainer.innerHTML = `<p class="mb-1"><strong>Nejdelší cesta v DAG:</strong> <span class="font-monospace">${pStr}</span> <span class="badge bg-danger ms-1">délka = ${data.length ?? '—'}</span></p>`;
+                } else if (mode === "moore") {
+                    const pStr = (data.path_labels || data.path || []).join(' → ');
+                    spResultContainer.innerHTML = `<p class="mb-1"><strong>Moorův algoritmus:</strong> <span class="font-monospace">${pStr}</span> <span class="badge bg-secondary ms-1">${data.distance} hran</span></p>`;
                 } else {
+                    const pStr = (data.path || []).join(' → ');
                     const stepsHtml = (data.steps && data.steps.length)
-                        ? `<p class="mb-1"><strong>Kroky:</strong></p><ol class="small mb-0">${data.steps.map(s => `<li class="font-monospace">${s}</li>`).join('')}</ol>`
+                        ? `<p class="mb-1 small"><strong>Kroky:</strong></p><ol class="small mb-0">${data.steps.map(s => `<li class="font-monospace">${s}</li>`).join('')}</ol>`
                         : '';
                     spResultContainer.innerHTML = `
-                        <p><strong>Cesta:</strong> <span class="font-monospace">${data.path.join(' → ')}</span></p>
-                        <p><strong>Vzdálenost:</strong> <span class="badge bg-primary fs-6">${data.distance}</span></p>
+                        <p class="mb-1"><strong>Cesta (${mode === 'bellman_ford' ? 'Bellman–Ford' : 'Dijkstra'}):</strong> <span class="font-monospace">${pStr}</span> <span class="badge bg-primary ms-1">d = ${data.distance}</span></p>
                         ${stepsHtml}
                     `;
                 }

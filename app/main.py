@@ -34,17 +34,27 @@ from solver import (
     graph_properties,
     kruskal_steps,
     boruvka_steps,
+    prim_steps,
     dijkstra_steps,
     bfs_steps,
     dfs_steps,
     ford_fulkerson_max_flow,
+    edmonds_karp_steps,
     bellman_ford,
     bellman_ford_steps,
+    cpm_steps,
+    widest_path,
+    widest_path_steps,
+    safest_path,
+    moore_shortest_path,
+    longest_path_dag,
     graph_coloring,
     euler_path,
     hamilton_path,
     components_and_bridges,
+    compute_all_algorithms,
 )
+from sample_library import list_sample_graphs, get_sample_meta, load_sample_tg
 from grader import validate_student_answer
 from exporter import export_to_csv, export_to_json, export_to_tg, parse_tg
 from database import (
@@ -278,8 +288,10 @@ async def index(request: Request):
 
 @app.get("/generate", response_class=HTMLResponse)
 async def generate_form(request: Request):
-    """Formulář pro konfiguraci generování."""
-    return templates.TemplateResponse(request, "generate.html", {})
+    """Formulář pro konfiguraci generování + knihovna 20 vzorových grafů ze cvičení."""
+    return templates.TemplateResponse(request, "generate.html", {
+        "sample_graphs": list_sample_graphs(),
+    })
 
 
 @app.post("/generate")
@@ -371,44 +383,26 @@ async def generate_post(
             png_path = render_graph_png(G, graph_id)
             interactive_path = render_graph_interactive(G, graph_id)
 
-            # Vlastnosti
-            props = graph_properties(G)
+            # Vlastnosti (kompletní Cvičení 1)
+            props = graph_properties(G, edge_list=result["edge_list"])
 
-            # Algoritmy
-            algos = {}
-            nodes = sorted(G.nodes())
-
-            if algo_shortest_path and len(nodes) >= 2:
-                source, target = nodes[0], nodes[-1]
-                algos["shortest_path"] = shortest_path_dijkstra(G, source, target)
-
-            if algo_bellman_ford and len(nodes) >= 2:
-                source, target = nodes[0], nodes[-1]
-                algos["bellman_ford"] = bellman_ford(G, source, target)
-
-            if algo_mst and not directed:
-                algos["mst"] = minimum_spanning_tree(G)
-
-            if algo_topological and directed:
-                algos["topological_sort"] = topological_sort(G)
-
-            if algo_bipartite:
-                algos["bipartite"] = is_bipartite_check(G)
-
-            if algo_max_flow and len(nodes) >= 2:
-                algos["max_flow"] = ford_fulkerson_max_flow(G, nodes[0], nodes[-1])
-
-            if algo_coloring:
-                algos["coloring"] = graph_coloring(G)
-
-            if algo_euler:
-                algos["euler"] = euler_path(G)
-
-            if algo_hamilton and len(nodes) <= 20:
-                algos["hamilton"] = hamilton_path(G)
-
-            if algo_components:
-                algos["components"] = components_and_bridges(G)
+            # Algoritmy (kompletní sylabus Cvičení 1–5 + TGR01–TGR09)
+            algos = compute_all_algorithms(
+                G,
+                edge_list=result["edge_list"],
+                flags={
+                    "shortest_path": algo_shortest_path,
+                    "bellman_ford": algo_bellman_ford,
+                    "mst": algo_mst,
+                    "topological": algo_topological,
+                    "bipartite": algo_bipartite,
+                    "max_flow": algo_max_flow,
+                    "coloring": algo_coloring,
+                    "euler": algo_euler,
+                    "hamilton": algo_hamilton,
+                    "components": algo_components,
+                },
+            )
 
             # Ulož do SQLite databáze
             graph_record = {
@@ -444,89 +438,136 @@ async def generate_post(
         return RedirectResponse(url=f"/export?new=true&errors={len(errors)}", status_code=303)
 
 
+def _create_record_from_tg(
+    tg_content: str,
+    directed: Optional[bool] = None,
+    tag: str = "",
+) -> dict:
+    """Společná pomocná funkce pro import .tg souboru (manuální vložení i vzorový graf)."""
+    parsed = parse_tg(tg_content, directed=directed)
+    G = parsed["graph"]
+    is_directed = parsed["directed"]
+    graph_id = str(uuid.uuid4())
+
+    png_path = render_graph_png(G, graph_id)
+    interactive_path = render_graph_interactive(G, graph_id)
+    props = graph_properties(G, edge_list=parsed["edge_list"], node_labels=parsed.get("node_labels"))
+    algos = compute_all_algorithms(G, edge_list=parsed["edge_list"], node_labels=parsed.get("node_labels"))
+
+    config_dict = {
+        "node_count": parsed["node_count"],
+        "edge_count": parsed["edge_count"],
+        "directed": is_directed,
+        "weighted": parsed["weighted"],
+        "connected": props.get("is_connected", False),
+        "acyclic": props.get("is_acyclic", False),
+        "bipartite": props.get("is_bipartite", False),
+        "node_labels": parsed.get("node_labels"),
+        "node_weights": parsed.get("node_weights"),
+        "seed": None,
+    }
+
+    graph_record = {
+        "graph_id": graph_id,
+        "config": config_dict,
+        "properties": props,
+        "algorithms": algos,
+        "adjacency_matrix": parsed["adjacency_matrix"],
+        "edge_list": parsed["edge_list"],
+        "png_path": png_path,
+        "interactive_path": interactive_path,
+        "seed": None,
+        "created_at": datetime.now().strftime("%d.%m.%Y %H:%M:%S"),
+        "tag": tag.strip(),
+    }
+    save_graph(graph_record)
+    return graph_record
+
+
 @app.post("/import-tg")
 async def import_tg_post(
     request: Request,
     tg_content: str = Form(""),
-    directed: bool = Form(False),
+    directed: Optional[bool] = Form(None),
+    directed_mode: Optional[str] = Form(None),
+    tag: str = Form(""),
 ):
-    """Importuje existující .tg definici grafu, spočítá vlastnosti a algoritmy a uloží do DB."""
+    """Importuje existující .tg definici grafu (s automatickou detekcí orientovanosti z operátorů)."""
     if not tg_content.strip():
         return templates.TemplateResponse(request, "generate.html", {
             "errors": ["Vložte prosím obsah .tg souboru."],
+            "sample_graphs": list_sample_graphs(),
         })
 
+    # Rozhodnutí o orientovanosti: explicitní directed_mode má přednost, pak starší boolean directed, jinak auto
+    if directed_mode == "directed":
+        dir_arg: Optional[bool] = True
+    elif directed_mode == "undirected":
+        dir_arg = False
+    elif directed_mode == "auto":
+        dir_arg = None
+    else:
+        dir_arg = directed
+
     try:
-        parsed = parse_tg(tg_content, directed=directed)
-        G = parsed["graph"]
-        graph_id = str(uuid.uuid4())
-
-        png_path = render_graph_png(G, graph_id)
-        interactive_path = render_graph_interactive(G, graph_id)
-        props = graph_properties(G)
-
-        algos = {}
-        nodes = sorted(G.nodes())
-        if len(nodes) >= 2:
-            algos["shortest_path"] = shortest_path_dijkstra(G, nodes[0], nodes[-1])
-            algos["bellman_ford"] = bellman_ford(G, nodes[0], nodes[-1])
-            algos["max_flow"] = ford_fulkerson_max_flow(G, nodes[0], nodes[-1])
-        if not directed:
-            algos["mst"] = minimum_spanning_tree(G)
-        if directed:
-            algos["topological_sort"] = topological_sort(G)
-        algos["bipartite"] = is_bipartite_check(G)
-        algos["coloring"] = graph_coloring(G)
-        algos["euler"] = euler_path(G)
-        if len(nodes) <= 20:
-            algos["hamilton"] = hamilton_path(G)
-        algos["components"] = components_and_bridges(G)
-
-        config_dict = {
-            "node_count": parsed["node_count"],
-            "edge_count": parsed["edge_count"],
-            "directed": directed,
-            "weighted": parsed["weighted"],
-            "connected": props.get("is_connected", False),
-            "acyclic": nx.is_directed_acyclic_graph(G) if directed else nx.is_forest(G),
-            "bipartite": algos["bipartite"].get("is_bipartite", False),
-            "seed": None,
-        }
-
-        graph_record = {
-            "graph_id": graph_id,
-            "config": config_dict,
-            "properties": props,
-            "algorithms": algos,
-            "adjacency_matrix": parsed["adjacency_matrix"],
-            "edge_list": parsed["edge_list"],
-            "png_path": png_path,
-            "interactive_path": interactive_path,
-            "seed": None,
-            "created_at": datetime.now().strftime("%d.%m.%Y %H:%M:%S"),
-        }
-        save_graph(graph_record)
-        return RedirectResponse(url=f"/result/{graph_id}", status_code=303)
-
+        record = _create_record_from_tg(tg_content, directed=dir_arg, tag=tag or "Import .tg")
+        return RedirectResponse(url=f"/result/{record['graph_id']}", status_code=303)
     except ValueError as e:
         return templates.TemplateResponse(request, "generate.html", {
             "errors": [str(e)],
+            "sample_graphs": list_sample_graphs(),
         })
     except Exception as e:
         return templates.TemplateResponse(request, "generate.html", {
             "errors": [f"Chyba při importu .tg: {str(e)}"],
+            "sample_graphs": list_sample_graphs(),
         })
+
+
+@app.post("/import-sample/{sample_id}")
+@app.get("/import-sample/{sample_id}")
+async def import_sample_graph(sample_id: str, open: str = "result"):
+    """Načte jeden z 20 oficiálních cvičných grafů (01.tg–20.tg) a okamžitě jej analyzuje."""
+    meta = get_sample_meta(sample_id)
+    if not meta:
+        return JSONResponse({"error": f"Vzorový graf {sample_id} neexistuje."}, status_code=404)
+
+    tg_content = load_sample_tg(meta["id"])
+    record = _create_record_from_tg(
+        tg_content,
+        directed=None,  # automatická detekce z operátorů v .tg
+        tag=f"Cvičení — {meta['filename']}",
+    )
+    if open == "exam":
+        rec_sc = meta.get("recommended_scenario", "auto")
+        return RedirectResponse(url=f"/exam/{record['graph_id']}?scenario={rec_sc}", status_code=303)
+    return RedirectResponse(url=f"/result/{record['graph_id']}", status_code=303)
 
 
 @app.get("/result/{graph_id}", response_class=HTMLResponse)
 async def result_page(request: Request, graph_id: str):
-    """Výsledky — graf + řešení."""
+    """Výsledky — graf + kompletní řešení (Cvičení 1–5 + Přednášky 1–9)."""
     graph_data = get_graph(graph_id)
     if not graph_data:
         return templates.TemplateResponse(request, "index.html", {
             "error": "Graf nebyl nalezen.",
             "total_graphs": count_graphs(),
         })
+
+    # Zpětná kompatibilita: starší grafy v DB dynamicky obohatíme o nově přidané výpočty
+    algos = graph_data.get("algorithms", {})
+    props = graph_data.get("properties", {})
+    if "representations" not in algos or "vertex_characteristics" not in algos or "is_planar" not in props:
+        G = _reconstruct_graph(graph_data)
+        edge_list = graph_data.get("edge_list")
+        node_labels = graph_data.get("config", {}).get("node_labels")
+        fresh_props = graph_properties(G, edge_list=edge_list, node_labels=node_labels)
+        props.update(fresh_props)
+        fresh_algos = compute_all_algorithms(G, edge_list=edge_list, node_labels=node_labels)
+        for k, v in fresh_algos.items():
+            algos.setdefault(k, v)
+        graph_data["properties"] = props
+        graph_data["algorithms"] = algos
 
     node_count = graph_data.get("properties", {}).get("node_count", 0)
     return templates.TemplateResponse(request, "result.html", {
@@ -542,9 +583,10 @@ async def result_page(request: Request, graph_id: str):
 
 @app.get("/teaching", response_class=HTMLResponse)
 async def teaching_page(request: Request):
-    """Stránka s předpřipravenými didaktickými scénáři pro výuku."""
+    """Stránka s předpřipravenými didaktickými scénáři pro výuku + vzorové grafy ze cvičení."""
     return templates.TemplateResponse(request, "teaching.html", {
         "tags": get_all_tags(),
+        "sample_graphs": list_sample_graphs(),
     })
 
 
@@ -647,6 +689,64 @@ async def teaching_generate_post(
             seed=seed,
             tag=tag_clean,
         )
+    elif preset_type == "cpm":
+        config = GraphConfig(
+            node_count=7,
+            edge_count=10,
+            directed=True,
+            weighted=True,
+            weight_min=2,
+            weight_max=12,
+            connected=True,
+            acyclic=True,
+            bipartite=False,
+            seed=seed,
+            tag=tag_clean,
+        )
+    elif preset_type == "prim":
+        uw = bool(unique_weights and unique_weights.lower() in ("on", "true", "1"))
+        config = GraphConfig(
+            node_count=7,
+            edge_count=11,
+            directed=False,
+            weighted=True,
+            weight_min=1,
+            weight_max=15,
+            connected=True,
+            acyclic=False,
+            bipartite=False,
+            seed=seed,
+            unique_weights=uw,
+            tag=tag_clean,
+        )
+    elif preset_type == "widest_path":
+        config = GraphConfig(
+            node_count=7,
+            edge_count=11,
+            directed=False,
+            weighted=True,
+            weight_min=2,
+            weight_max=20,
+            connected=True,
+            acyclic=False,
+            bipartite=False,
+            seed=seed,
+            tag=tag_clean,
+        )
+    elif preset_type == "properties_and_matrices":
+        config = GraphConfig(
+            node_count=6,
+            edge_count=9,
+            directed=True,
+            weighted=True,
+            weight_min=1,
+            weight_max=9,
+            connected=True,
+            acyclic=False,
+            bipartite=False,
+            seed=seed,
+            tag=tag_clean,
+        )
     elif preset_type == "max_flow":
         config = GraphConfig(
             node_count=6,
@@ -680,23 +780,8 @@ async def teaching_generate_post(
 
     png_path = render_graph_png(G, graph_id)
     interactive_path = render_graph_interactive(G, graph_id)
-    props = graph_properties(G)
-
-    algos = {}
-    nodes = sorted(G.nodes())
-    if len(nodes) >= 2:
-        algos["shortest_path"] = shortest_path_dijkstra(G, nodes[0], nodes[-1])
-        algos["bellman_ford"] = bellman_ford(G, nodes[0], nodes[-1])
-        algos["max_flow"] = ford_fulkerson_max_flow(G, nodes[0], nodes[-1])
-    if not config.directed:
-        algos["mst"] = minimum_spanning_tree(G)
-    if config.directed and config.acyclic:
-        algos["topological_sort"] = topological_sort(G)
-    algos["coloring"] = graph_coloring(G)
-    algos["euler"] = euler_path(G)
-    if len(nodes) <= 20:
-        algos["hamilton"] = hamilton_path(G)
-    algos["components"] = components_and_bridges(G)
+    props = graph_properties(G, edge_list=result["edge_list"])
+    algos = compute_all_algorithms(G, edge_list=result["edge_list"])
 
     graph_record = {
         "graph_id": graph_id,
@@ -845,8 +930,8 @@ async def api_graph_tg(graph_id: str, use_letters: bool = True, download: bool =
 
 
 @app.get("/api/graph/{graph_id}/shortest_path")
-async def api_graph_shortest_path(graph_id: str, source: int = 0, target: int = 1):
-    """Spočítá nejkratší cestu mezi libovolnými dvěma uzly daného grafu."""
+async def api_graph_shortest_path(graph_id: str, source: int = 0, target: int = 1, mode: str = "dijkstra"):
+    """Spočítá optimální cestu (dijkstra / moore / bellman_ford / widest / safest / longest) mezi dvěma uzly."""
     graph_data = get_graph(graph_id)
     if not graph_data:
         return JSONResponse({"error": "Graf nenalezen"}, status_code=404)
@@ -855,8 +940,18 @@ async def api_graph_shortest_path(graph_id: str, source: int = 0, target: int = 
     if source not in G.nodes() or target not in G.nodes():
         return JSONResponse({"error": "Zadaný uzel v grafu neexistuje."}, status_code=400)
 
-    sp = shortest_path_dijkstra(G, source, target)
-    return sp
+    node_labels = graph_data.get("config", {}).get("node_labels")
+    if mode == "moore":
+        return moore_shortest_path(G, source, target, node_labels=node_labels)
+    elif mode == "bellman_ford":
+        return bellman_ford(G, source, target)
+    elif mode == "widest":
+        return widest_path(G, source, target, node_labels=node_labels)
+    elif mode == "safest":
+        return safest_path(G, source, target, node_labels=node_labels)
+    elif mode == "longest":
+        return longest_path_dag(G, source, target, node_labels=node_labels)
+    return shortest_path_dijkstra(G, source, target)
 
 
 @app.post("/api/graph/{graph_id}/grade")
@@ -1034,11 +1129,17 @@ async def visualize_page(request: Request, graph_id: str):
 
     if not G.is_directed() and nx.is_connected(G):
         available_algos.append({"id": "kruskal", "name": "Kruskalův algoritmus (MST)"})
-        available_algos.append({"id": "boruvka", "name": "Borůvkův algoritmus (MST)"})
+        available_algos.append({"id": "prim", "name": "Jarníkův–Primův–Dijkstrův algoritmus (MST)"})
+        available_algos.append({"id": "boruvka", "name": "Borůvkův–Sollinův algoritmus (MST)"})
+
+    if G.is_directed() and nx.is_directed_acyclic_graph(G):
+        available_algos.append({"id": "cpm", "name": "Metoda kritické cesty (CPM — síťový graf)"})
 
     if G.number_of_nodes() >= 2:
         available_algos.append({"id": "dijkstra", "name": "Dijkstrův algoritmus (nejkratší cesta)"})
-        available_algos.append({"id": "bellman_ford", "name": "Bellman-Fordův algoritmus (i záporné váhy)"})
+        available_algos.append({"id": "bellman_ford", "name": "Bellman–Fordův algoritmus (i záporné váhy)"})
+        available_algos.append({"id": "widest_path", "name": "Nejširší cesta (Max-Min / Bottleneck)"})
+        available_algos.append({"id": "edmonds_karp", "name": "Edmondsův–Karpův algoritmus (maximální tok)"})
 
     available_algos.append({"id": "bfs", "name": "BFS (prohledávání do šířky)"})
     available_algos.append({"id": "dfs", "name": "DFS (prohledávání do hloubky)"})
@@ -1069,12 +1170,20 @@ async def api_visualize(graph_id: str, algorithm: str, source: int = None, targe
     # Spočítej kroky
     if algorithm == "kruskal":
         result = kruskal_steps(G)
+    elif algorithm == "prim":
+        result = prim_steps(G, start_node=source)
     elif algorithm == "boruvka":
         result = boruvka_steps(G)
+    elif algorithm == "cpm":
+        result = cpm_steps(G)
     elif algorithm == "dijkstra":
         result = dijkstra_steps(G, source, target)
     elif algorithm == "bellman_ford":
         result = bellman_ford_steps(G, source, target)
+    elif algorithm == "widest_path":
+        result = widest_path_steps(G, source, target)
+    elif algorithm == "edmonds_karp":
+        result = edmonds_karp_steps(G, source, target)
     elif algorithm == "bfs":
         result = bfs_steps(G, source)
     elif algorithm == "dfs":

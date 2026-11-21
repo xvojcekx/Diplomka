@@ -6,7 +6,32 @@ Každý algoritmus vrací strukturovaný dict s výsledky.
 """
 
 import networkx as nx
-from typing import Optional
+from typing import Optional, List
+
+from course_algorithms import (
+    extended_graph_properties,
+    vertex_characteristics,
+    graph_representations,
+    floyd_warshall_all_pairs,
+    spanning_tree_count,
+    prim_mst,
+    prim_steps,
+    maximum_spanning_tree,
+    tree_traversals,
+    moore_shortest_path,
+    longest_path_dag,
+    widest_path,
+    widest_path_steps,
+    safest_path,
+    cpm_analysis,
+    cpm_steps,
+    edmonds_karp_max_flow,
+    edmonds_karp_steps,
+    chinese_postman,
+    tsp_solve,
+    matching_and_covering,
+    edge_coloring,
+)
 
 
 def _fmt_node(n: int) -> str:
@@ -43,6 +68,13 @@ def shortest_path_dijkstra(G: nx.Graph, source: int, target: int) -> dict:
             }
 
         weight = "weight" if nx.is_weighted(G) else None
+        if weight and any(d.get("weight", 0) < 0 for _, _, d in G.edges(data=True)):
+            return {
+                "path": [],
+                "distance": float("inf"),
+                "steps": [],
+                "error": "Graf obsahuje zápornou váhu hrany — Dijkstrův algoritmus nelze spolehlivě použít (použijte Bellman–Fordův algoritmus)."
+            }
         path = nx.shortest_path(G, source=source, target=target, weight=weight)
         distance = nx.shortest_path_length(G, source=source, target=target, weight=weight)
 
@@ -185,28 +217,35 @@ def is_bipartite_check(G: nx.Graph) -> dict:
         }
 
 
-def graph_properties(G: nx.Graph) -> dict:
+def graph_properties(
+    G: nx.Graph,
+    edge_list: Optional[List[dict]] = None,
+    node_labels: Optional[List[str]] = None,
+) -> dict:
     """
-    Základní vlastnosti grafu.
+    Základní i rozšířené vlastnosti grafu (kompletní Cvičení 1 — Úloha 2, tg-c01.pdf).
 
     Returns:
-        dict s klíči: node_count, edge_count, is_connected, is_directed,
-        is_weighted, density, diameter, degree_sequence
+        dict s klíči: node_count, edge_count, is_connected, is_strongly_connected,
+        is_directed, is_weighted, is_simple_no_multiedges, is_jednoduchy,
+        has_selfloops, has_multiedges, is_planar, is_finite, is_complete,
+        is_regular, regular_degree, is_bipartite, is_acyclic, is_tree, is_forest,
+        is_eulerian, clique_number, independence_number, density, diameter, degree_sequence
     """
     try:
         props = {
             "node_count": G.number_of_nodes(),
-            "edge_count": G.number_of_edges(),
+            "edge_count": len(edge_list) if edge_list is not None else G.number_of_edges(),
             "is_directed": G.is_directed(),
-            "is_weighted": nx.is_weighted(G),
+            "is_weighted": nx.is_weighted(G) or (bool(edge_list) and any("weight" in e and e["weight"] is not None for e in edge_list)),
             "density": round(nx.density(G), 4),
         }
 
         # Souvislost
         if G.is_directed():
-            props["is_connected"] = nx.is_weakly_connected(G)
+            props["is_connected"] = nx.is_weakly_connected(G) if G.number_of_nodes() > 0 else False
         else:
-            props["is_connected"] = nx.is_connected(G)
+            props["is_connected"] = nx.is_connected(G) if G.number_of_nodes() > 0 else False
 
         # Průměr (jen pokud je souvislý)
         if props["is_connected"]:
@@ -243,6 +282,10 @@ def graph_properties(G: nx.Graph) -> dict:
 
         # Stupňová sekvence (pro expertní analýzu / dokumentaci)
         props["degree_sequence"] = sorted([d for _, d in G.degree()], reverse=True)
+
+        # Sloučení rozšířených vlastností ze Cvičení 1 (tg-c01.pdf, Úloha 2)
+        ext = extended_graph_properties(G, edge_list=edge_list, node_labels=node_labels)
+        props.update(ext)
 
         return props
     except Exception as e:
@@ -858,89 +901,10 @@ def dfs_steps(G: nx.Graph, source: int) -> dict:
 
 def ford_fulkerson_max_flow(G: nx.Graph, source: int = None, sink: int = None) -> dict:
     """
-    Edmonds-Karp / Ford-Fulkerson — maximální tok v síti a minimální řez.
-
-    Args:
-        G: Graf s kapacitami (weight) na hranách
-        source: zdrojový uzel (výchozí: první uzel)
-        sink: spotřebič / stoka (výchozí: poslední uzel)
-
-    Returns:
-        dict: {
-            "max_flow": float,
-            "source": int,
-            "sink": int,
-            "flow_edges": list[{"source", "target", "flow", "capacity"}],
-            "min_cut_value": float,
-            "min_cut_sets": (list, list),
-            "min_cut_edges": list[{"source", "target", "capacity"}],
-            "error": str|None
-        }
+    Edmonds-Karp / Ford-Fulkerson — maximální tok v síti, seznam zlepšujících polocest a minimální řez.
+    Deleguje na transparentní BFS implementaci v course_algorithms.edmonds_karp_max_flow.
     """
-    try:
-        if G.number_of_nodes() < 2:
-            return {"max_flow": 0, "error": "Graf musí mít alespoň 2 uzly."}
-
-        nodes = sorted(G.nodes())
-        if source is None or source not in nodes:
-            source = nodes[0]
-        if sink is None or sink not in nodes:
-            sink = nodes[-1]
-        if source == sink:
-            return {"max_flow": 0, "error": "Zdroj a spotřebič musí být různé uzly."}
-
-        # Vytvoř pomocný graf s nezápornými kapacitami v atributu 'capacity'
-        H = nx.DiGraph() if G.is_directed() else nx.Graph()
-        H.add_nodes_from(G.nodes())
-        for u, v, d in G.edges(data=True):
-            w = d.get("weight", 1)
-            if w < 0:
-                return {
-                    "max_flow": 0,
-                    "error": "Maximální tok vyžaduje nezáporné kapacity hran."
-                }
-            H.add_edge(int(u), int(v), capacity=float(w))
-
-        flow_val, flow_dict = nx.maximum_flow(H, int(source), int(sink), capacity="capacity")
-        cut_val, (set_s, set_t) = nx.minimum_cut(H, int(source), int(sink), capacity="capacity")
-
-        flow_edges = []
-        for u, v, d in H.edges(data=True):
-            cap = d["capacity"]
-            f_uv = flow_dict.get(u, {}).get(v, 0)
-            if not G.is_directed() and f_uv == 0:
-                f_uv = flow_dict.get(v, {}).get(u, 0)
-            if f_uv > 0 or cap > 0:
-                flow_edges.append({
-                    "source": int(u),
-                    "target": int(v),
-                    "flow": int(f_uv) if float(f_uv).is_integer() else round(float(f_uv), 2),
-                    "capacity": int(cap) if float(cap).is_integer() else round(float(cap), 2),
-                })
-
-        min_cut_edges = []
-        for u in set_s:
-            for v in H.neighbors(u):
-                if v in set_t:
-                    cap = H[u][v]["capacity"]
-                    min_cut_edges.append({
-                        "source": int(u),
-                        "target": int(v),
-                        "capacity": int(cap) if float(cap).is_integer() else round(float(cap), 2),
-                    })
-
-        return {
-            "max_flow": int(flow_val) if float(flow_val).is_integer() else round(float(flow_val), 2),
-            "source": int(source),
-            "sink": int(sink),
-            "flow_edges": flow_edges,
-            "min_cut_value": int(cut_val) if float(cut_val).is_integer() else round(float(cut_val), 2),
-            "min_cut_sets": (sorted([int(x) for x in set_s]), sorted([int(x) for x in set_t])),
-            "min_cut_edges": min_cut_edges,
-            "error": None,
-        }
-    except Exception as e:
-        return {"max_flow": 0, "error": str(e)}
+    return edmonds_karp_max_flow(G, source=source, sink=sink)
 
 
 def bellman_ford(G: nx.Graph, source: int = None, target: int = None) -> dict:
@@ -1363,4 +1327,88 @@ def components_and_bridges(G: nx.Graph) -> dict:
             }
     except Exception as e:
         return {"error": str(e)}
+
+
+def compute_all_algorithms(
+    G: nx.Graph,
+    edge_list: Optional[List[dict]] = None,
+    node_labels: Optional[List[str]] = None,
+    flags: Optional[dict] = None,
+) -> dict:
+    """
+    Jednotný výpočet všech algoritmů z předmětu Teorie grafů (Cvičení 1–5, TGR01–TGR09).
+    Pokud je `flags` None, spočítá vše relevantní pro daný typ grafu.
+    """
+    f = flags or {}
+
+    def enabled(key: str, default: bool = True) -> bool:
+        return bool(f.get(key, default))
+
+    algos = {}
+    nodes = sorted(int(u) for u in G.nodes())
+    is_dir = G.is_directed()
+    n = len(nodes)
+
+    # Cvičení 1: Charakteristiky všech uzlů
+    algos["vertex_characteristics"] = vertex_characteristics(G, edge_list=edge_list, node_labels=node_labels)
+
+    # Cvičení 2: Maticové a seznamové reprezentace
+    algos["representations"] = graph_representations(G, edge_list=edge_list, node_labels=node_labels)
+
+    # Cvičení 3: Kostry a stromy
+    algos["spanning_tree_count"] = spanning_tree_count(G, edge_list=edge_list)
+    if not is_dir and enabled("mst", True):
+        algos["mst"] = minimum_spanning_tree(G)
+        algos["prim_mst"] = prim_mst(G, start_node=nodes[0] if nodes else None)
+        algos["max_spanning_tree"] = maximum_spanning_tree(G)
+    if n >= 1:
+        algos["tree_traversals"] = tree_traversals(G, root=nodes[0], node_labels=node_labels)
+
+    # Cvičení 4: Optimální sledy & CPM
+    if n >= 2:
+        src, tgt = nodes[0], nodes[-1]
+        if enabled("shortest_path", True):
+            algos["shortest_path"] = shortest_path_dijkstra(G, src, tgt)
+            algos["moore"] = moore_shortest_path(G, src, tgt, node_labels=node_labels)
+        if enabled("bellman_ford", True):
+            algos["bellman_ford"] = bellman_ford(G, src, tgt)
+        algos["widest_path"] = widest_path(G, src, tgt, node_labels=node_labels)
+        algos["safest_path"] = safest_path(G, src, tgt, node_labels=node_labels)
+
+    if is_dir:
+        if enabled("topological", True):
+            algos["topological_sort"] = topological_sort(G)
+        if nx.is_directed_acyclic_graph(G):
+            algos["cpm"] = cpm_analysis(G, edge_list=edge_list, node_labels=node_labels)
+            algos["longest_path"] = longest_path_dag(
+                G,
+                source=nodes[0] if n >= 2 else None,
+                target=nodes[-1] if n >= 2 else None,
+                node_labels=node_labels,
+            )
+
+    # Cvičení 5: Maximální tok a minimální řez (Edmonds–Karp)
+    if n >= 2 and enabled("max_flow", True):
+        algos["max_flow"] = edmonds_karp_max_flow(G, nodes[0], nodes[-1], node_labels=node_labels)
+
+    # Přednášky 6, 8, 9: Bipartitnost, Barvení uzlů a hran, Euler, Čínský pošťák, Hamilton, TSP, Párování, Komponenty
+    if enabled("bipartite", True):
+        algos["bipartite"] = is_bipartite_check(G)
+    if enabled("coloring", True):
+        algos["coloring"] = graph_coloring(G)
+        algos["edge_coloring"] = edge_coloring(G, edge_list=edge_list, node_labels=node_labels)
+    if enabled("euler", True):
+        algos["euler"] = euler_path(G)
+        if not is_dir and n <= 30:
+            algos["chinese_postman"] = chinese_postman(G, node_labels=node_labels)
+    if enabled("hamilton", True) and n <= 20:
+        algos["hamilton"] = hamilton_path(G)
+        if n >= 3 and n <= 14:
+            algos["tsp"] = tsp_solve(G, node_labels=node_labels)
+    if enabled("components", True):
+        algos["components"] = components_and_bridges(G)
+    if n <= 40:
+        algos["matching"] = matching_and_covering(G, node_labels=node_labels)
+
+    return algos
 

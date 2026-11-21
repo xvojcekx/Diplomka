@@ -181,7 +181,7 @@
                                         <ul>
                                             <li>Spočítej novou vzdálenost: <code>dist[u] + w(u,v)</code></li>
                                             <li>Pokud je menší než <code>dist[v]</code> → <span
-                                                    class="badge bg-success">aktualizuj</span> (relakace)</li>
+                                                    class="badge bg-success">aktualizuj</span> (relaxace)</li>
                                             <li>Jinak → <span class="badge bg-danger">přeskoč</span></li>
                                         </ul>
                                     </li>
@@ -201,7 +201,7 @@
                             <p class="mb-0 small text-dark text-justify">
                                 Dijkstrův algoritmus <strong>nefunguje správně</strong> pro grafy se zápornými vahami hran. Základní princip algoritmu stojí na faktu, že jakmile uzel vybere z prioritní fronty (tzn. ho uzavře/dokončí), striktně předpokládá, že už do něj neexistuje žádná kratší cesta. Pokud ale graf obsahuje zápornou hranu, mohlo by přidání dalšího kroku paradoxně celkovou vzdálenost zmenšit a zlevnit cestu do dříve uzavřeného uzlu!
                                 <br><br>
-                                V generátoru naší apikace si to můžete snadno nasimulovat povolením záporných vah (např. do -10). Při vizualizaci algoritmu pak zřetelně uvidíte, jak Dijkstra vyhodnotí cestu sub-optimálně – nevšimne si, že oklikou skrze zápornou hranu to vyšlo lépe. Jestliže navíc graf obsahuje <strong>záporný cyklus</strong> (cesta do kruhu se záporným součtem), ztratilo by hledání nejkratší trasy úplně matematický smysl. V reálné praxi se pro zpracování jakýchkoliv záporných hran používá robustnější <strong>Bellman-Fordův algoritmus</strong>.
+                                V generátoru naší aplikace si to můžete snadno nasimulovat povolením záporných vah (např. do -10). Při vizualizaci algoritmu pak zřetelně uvidíte, jak Dijkstra vyhodnotí cestu sub-optimálně – nevšimne si, že oklikou skrze zápornou hranu to vyšlo lépe. Jestliže navíc graf obsahuje <strong>záporný cyklus</strong> (cesta do kruhu se záporným součtem), ztratilo by hledání nejkratší trasy úplně matematický smysl. V reálné praxi se pro zpracování jakýchkoliv záporných hran používá robustnější <strong>Bellman-Fordův algoritmus</strong>.
                             </p>
                         </div>
                     </div>
@@ -681,6 +681,52 @@ HAMILTONOVA_CESTA(G):
   Složitost: O(V!) v nejhorším případě</code></pre>{% endraw %}
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kompletní sylabus PEF MENDELU (Cvičení 1–5 & Přednášky TGR01–TGR09) -->
+    <div class="accordion-item bg-white shadow-sm border-light-subtle">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed bg-white shadow-sm text-dark" type="button"
+                data-bs-toggle="collapse" data-bs-target="#mendeluSyllabus">
+                <i class="bi bi-mortarboard me-2 text-primary"></i>
+                Kompletní přehled metod kurzu Teorie grafů PEF MENDELU (Cvičení 1–5, TGR01–TGR09)
+            </button>
+        </h2>
+        <div id="mendeluSyllabus" class="accordion-collapse collapse" data-bs-parent="#algoAccordion">
+            <div class="accordion-body small">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary">Cvičení 1 & 2 (TGR01–TGR02): Vlastnosti a 9 reprezentací</h6>
+                        <ul>
+                            <li><strong>10 vlastností grafu:</strong> ohodnocený, orientovaný, souvislý (slabě/silně), prostý (bez násobných hran), jednoduchý (prostý bez smyček), rovinný (Kuratowski/Boyer–Myrvold), konečný, úplný, regulární, bipartitní + klikovost ω(G) a nezávislost α(G).</li>
+                            <li><strong>Charakteristiky uzlů:</strong> následníci U⁺(x), předchůdci U⁻(x), sousedé U(x), okolí H⁺(x), H⁻(x), H(x) a stupně d⁺, d⁻, d.</li>
+                            <li><strong>9 reprezentací:</strong> matice sousednosti A<sub>G</sub>, znaménková matice, mocniny A<sub>G</sub>² a A<sub>G</sub>³ (počty sledů délky 2 a 3), matice incidence (|U|×|H|), matice délek D⁽⁰⁾ a D⁽ⁿ⁾, matice předchůdců P, Laplaceova matice L<sub>G</sub>, tabulka incidentních hran a seznam sousedů.</li>
+                        </ul>
+                        <h6 class="fw-bold text-success mt-3">Cvičení 3 (TGR03–TGR04): Stromy a kostry</h6>
+                        <ul>
+                            <li><strong>Počet koster grafu (Kirchhoffova věta):</strong> přesný determinant kofaktoru Laplaceovy matice det(L') (Bareissův algoritmus) + ověření Cayleyho vzorce n<sup>n−2</sup> pro úplné grafy.</li>
+                            <li><strong>Minimální kostra 3 algoritmy:</strong> Kruskalův, Jarníkův–Primův–Dijkstrův (vč. krokování) a Borůvkův–Sollinův.</li>
+                            <li><strong>Maximální kostra grafu</strong> a průchody kořenovým stromem (<code>level-order</code>, <code>pre-order</code>, <code>in-order</code>, <code>post-order</code>).</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-danger">Cvičení 4 (TGR05): Optimální sledy & Metoda kritické cesty (CPM)</h6>
+                        <ul>
+                            <li><strong>Optimální sledy:</strong> Moorův (nejméně hran), Dijkstrův, Bellmanův–Fordův, Floydův–Warshallův (všechny dvojice), nejdelší cesta v DAG, nejširší cesta (Max-Min / Bottleneck, vč. krokování) a nejbezpečnější cesta (Max-Product).</li>
+                            <li><strong>Metoda kritické cesty (CPM):</strong> chod vpřed Tᵢᵐ, chod vzad Tᵢᵖ, kritické uzly a kritická cesta, celková rezerva R<sup>c</sup>, volná rezerva R<sup>v</sup> a nezávislá rezerva R<sup>n</sup> (vč. interaktivního krokování).</li>
+                        </ul>
+                        <h6 class="fw-bold text-secondary mt-3">Cvičení 5 & TGR06–TGR09: Toky, okruhy, párování a barvení</h6>
+                        <ul>
+                            <li><strong>Maximální tok (Edmonds–Karp):</strong> výpis všech postupných zlepšujících polocest (včetně zpětných hran <code>−</code>), přírůstků δ a minimálního s–t řezu (vč. krokování).</li>
+                            <li><strong>Problém čínského pošťáka (TGR06):</strong> párování uzlů lichého stupně a optimální uzavřený sled pokrývající všechny hrany.</li>
+                            <li><strong>Problém obchodního cestujícího — TSP (TGR06):</strong> exaktní řešení (Held–Karp DP) i hladová heuristika nejbližšího souseda.</li>
+                            <li><strong>Párování a pokrytí (TGR08):</strong> největší párování ν(G), minimální uzlové pokrytí (Königova–Egerváryho věta) a přiřazovací problém (min. vážené perfektní párování).</li>
+                            <li><strong>Uzlové barvení χ(G) a hranové barvení χ<sub>H</sub>(G) (TGR09)</strong> s porovnáním Vizingovy meze.</li>
+                        </ul>
                     </div>
                 </div>
             </div>
