@@ -225,6 +225,7 @@ def render_graph_interactive(G: nx.Graph, graph_id: str) -> str:
         directed=G.is_directed(),
         bgcolor="#1e1e2e",
         font_color="white",
+        cdn_resources="remote",
     )
 
     # Přidej uzly se sjednoceným popiskem A (0), B (1), ...

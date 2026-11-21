@@ -1002,7 +1002,7 @@
     <div class="card-body overflow-auto">
         <div class="tab-content">
             <!-- 1. Matice sousednosti -->
-            <div class="tab-pane fade show active" id="tab-adj">
+            <div class="tab-pane active" id="tab-adj">
                 <table class="table table-sm table-bordered text-center small mb-0">
                     <thead>
                         <tr>
@@ -1029,7 +1029,7 @@
 
             {% if rep %}
             <!-- 2. Znaménková matice -->
-            <div class="tab-pane fade" id="tab-sign">
+            <div class="tab-pane" id="tab-sign">
                 <p class="small text-muted mb-2">Znaménková matice: <code>+1</code> = hrana vede z řádku do sloupce, <code>-1</code> = opačný směr, <code>±1</code> = obousměrná hrana.</p>
                 <table class="table table-sm table-bordered text-center small mb-0">
                     <thead>
@@ -1050,7 +1050,7 @@
 
             <!-- 3. Mocniny A^2 a A^3 -->
             {% if rep.adjacency_power_2 %}
-            <div class="tab-pane fade" id="tab-pow">
+            <div class="tab-pane" id="tab-pow">
                 <p class="small text-muted mb-2">Prvek <code>(i, j)</code> matice A² resp. A³ udává přesný počet sledů délky 2 resp. 3 z uzlu <code>i</code> do uzlu <code>j</code> (TGR02 str. 8).</p>
                 <div class="row g-3">
                     <div class="col-xl-6 overflow-auto">
@@ -1090,7 +1090,7 @@
             {% endif %}
 
             <!-- 4. Matice incidence -->
-            <div class="tab-pane fade" id="tab-inc">
+            <div class="tab-pane" id="tab-inc">
                 <p class="small text-muted mb-2">Matice incidence (|U| × |H|): <code>+1</code> výstupní / incidentní hrana, <code>-1</code> vstupní hrana (u orientovaného), <code>2</code> smyčka, <code>0</code> neincidentní (TGR02 str. 9–11).</p>
                 <table class="table table-sm table-bordered text-center small mb-0">
                     <thead>
@@ -1110,7 +1110,7 @@
             </div>
 
             <!-- 5. Matice délek D^(0) a Floyd-Warshall D^(n) -->
-            <div class="tab-pane fade" id="tab-dist">
+            <div class="tab-pane" id="tab-dist">
                 <div class="row g-3">
                     <div class="col-xl-6 overflow-auto">
                         <div class="fw-semibold small mb-1">Výchozí matice délek D<sup>(0)</sup> (přímé hrany):</div>
@@ -1152,7 +1152,7 @@
             </div>
 
             <!-- 6. Matice předchůdců P -->
-            <div class="tab-pane fade" id="tab-pred">
+            <div class="tab-pane" id="tab-pred">
                 <p class="small text-muted mb-2">Matice předchůdců <code>P[i][j]</code> udává bezprostředního předchůdce uzlu <code>j</code> na nejkratší cestě z uzlu <code>i</code> (Floyd–Warshall).</p>
                 {% if rep.floyd_warshall and not rep.floyd_warshall.error %}
                 <table class="table table-sm table-bordered text-center small mb-0">
@@ -1174,7 +1174,7 @@
             </div>
 
             <!-- 7. Laplaceova matice L -->
-            <div class="tab-pane fade" id="tab-lap">
+            <div class="tab-pane" id="tab-lap">
                 <p class="small text-muted mb-2">Laplaceova matice L<sub>G</sub> = D − A (podkladový neorientovaný graf bez smyček). Determinant libovolné (n−1)×(n−1) podmatice dává přesný počet koster grafu τ(G) = <strong>{{ graph.algorithms.spanning_tree_count.count if graph.algorithms.spanning_tree_count is defined else '—' }}</strong>.</p>
                 <table class="table table-sm table-bordered text-center small mb-0">
                     <thead><tr><th class="bg-light">L<sub>G</sub></th>{% for lbl in rep.node_labels %}<th class="bg-light font-monospace">{{ lbl }}</th>{% endfor %}</tr></thead>
@@ -1192,7 +1192,7 @@
             </div>
 
             <!-- 8. Tabulka incidentních hran & Seznam sousedů -->
-            <div class="tab-pane fade" id="tab-lists">
+            <div class="tab-pane" id="tab-lists">
                 <div class="row g-3">
                     <div class="col-md-6">
                         <div class="fw-semibold small mb-1">Tabulka incidentních hran (Úloha 7, TGR02 str. 12):</div>
@@ -1229,7 +1229,7 @@
             {% endif %}
 
             <!-- 9. Seznam hran -->
-            <div class="tab-pane fade" id="tab-edges">
+            <div class="tab-pane" id="tab-edges">
                 <table class="table table-sm mb-0 small">
                     <thead>
                         <tr>

@@ -125,7 +125,8 @@ def init_db():
                 source_node INTEGER NOT NULL,
                 target_node INTEGER NOT NULL,
                 weight      REAL,                         -- NULL pro neohodnocené grafy
-                edge_order  INTEGER NOT NULL DEFAULT 0    -- Pořadí hrany (h1, h2, ...)
+                edge_order  INTEGER NOT NULL DEFAULT 0,   -- Pořadí hrany (1, 2, ...)
+                edge_label  TEXT                          -- Původní označení hrany z .tg (:h1, :h8, ...)
             );
 
             CREATE INDEX IF NOT EXISTS idx_edges_graph ON graph_edges(graph_id);
@@ -152,9 +153,13 @@ def init_db():
 
             CREATE INDEX IF NOT EXISTS idx_positions_graph ON graph_positions(graph_id);
         """)
-        # Bezpečná migrace pro stávající databáze bez sloupce tag
+        # Bezpečná migrace pro stávající databáze bez sloupce tag nebo edge_label
         try:
             conn.execute("ALTER TABLE graphs ADD COLUMN tag TEXT DEFAULT ''")
+        except sqlite3.OperationalError:
+            pass  # Sloupec již existuje
+        try:
+            conn.execute("ALTER TABLE graph_edges ADD COLUMN edge_label TEXT")
         except sqlite3.OperationalError:
             pass  # Sloupec již existuje
 
@@ -207,14 +212,15 @@ def save_graph(graph_data: dict) -> None:
         edge_list = graph_data.get("edge_list", [])
         for idx, edge in enumerate(edge_list):
             conn.execute("""
-                INSERT INTO graph_edges (graph_id, source_node, target_node, weight, edge_order)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO graph_edges (graph_id, source_node, target_node, weight, edge_order, edge_label)
+                VALUES (?, ?, ?, ?, ?, ?)
             """, (
                 graph_id,
                 edge.get("source"),
                 edge.get("target"),
                 edge.get("weight"),
                 idx + 1,
+                edge.get("label"),
             ))
 
 
@@ -236,13 +242,14 @@ def get_graph(graph_id: str) -> Optional[dict]:
 
         # Načti hrany
         edges = conn.execute(
-            "SELECT source_node, target_node, weight, edge_order "
+            "SELECT source_node, target_node, weight, edge_order, edge_label "
             "FROM graph_edges WHERE graph_id = ? ORDER BY edge_order",
             (graph_id,)
         ).fetchall()
 
-        edge_list = [
-            {
+        edge_list = []
+        for e in edges:
+            item = {
                 "source": e["source_node"],
                 "target": e["target_node"],
                 "weight": (
@@ -251,8 +258,9 @@ def get_graph(graph_id: str) -> Optional[dict]:
                     else e["weight"]
                 ),
             }
-            for e in edges
-        ]
+            if e["edge_label"]:
+                item["label"] = e["edge_label"]
+            edge_list.append(item)
 
         # Načti pozice
         positions = load_positions(graph_id, conn=conn)

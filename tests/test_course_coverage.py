@@ -346,6 +346,15 @@ class TestNewEndpointsAndUI:
         assert "Charakteristiky uzlů" in res_page.text
         assert "Matice incidence" in res_page.text
         assert "Laplaceova matice" in res_page.text
+        # Ověř zachování původních štítků hran h7 (C>F) a h8 (D>E) po uložení a načtení ze SQLite
+        tg_res = client.get(f"/api/graph/{gid}/tg")
+        assert tg_res.status_code == 200
+        assert "h D > E 4 :h8;" in tg_res.text
+        assert "h C > F 4 :h7;" in tg_res.text
+        # Ověř, že Pyvis interaktivní HTML neobsahuje rozbitý lokální odkaz lib/bindings/utils.js (404)
+        html_res = client.get(f"/static/graphs/{gid}.html")
+        assert html_res.status_code == 200
+        assert "lib/bindings/utils.js" not in html_res.text
 
         # Test přepočtu nejširší a Moorovy cesty přes API
         r_wide = client.get(f"/api/graph/{gid}/shortest_path?source=0&target=7&mode=widest")
