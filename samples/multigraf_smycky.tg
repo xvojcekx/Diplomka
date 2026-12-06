@@ -1,0 +1,16 @@
+u A;
+u B;
+u C;
+u D;
+u E;
+h D > D 1.0 :h1;
+h A > B 2.5 :h2;
+h A > B 3.0 :h3;
+h A > C 1.5 :h4;
+h B > C 4.0 :h5;
+h C > D 5.0 :h6;
+h D > E 6.5 :h7;
+h E > A 7.0 :h8;
+h B > E 8.0 :h9;
+h C > A 9.0 :h10;
+h A > D 10.0 :h11;
