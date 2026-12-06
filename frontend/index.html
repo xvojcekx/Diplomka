@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MENDELU Graph Studio — Teorie grafů (PEF)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar (hidden on print) -->
+  <header class="topbar no-print">
+    <div class="topbar-brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+          <rect width="32" height="32" rx="8" fill="#005596" />
+          <line x1="9" y1="22" x2="16" y2="10" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="16" y1="10" x2="24" y2="20" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="9" y1="22" x2="24" y2="20" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="2.5 2.5" />
+          <circle cx="9" cy="22" r="3.4" fill="#ffffff" />
+          <circle cx="16" cy="10" r="3.6" fill="#60a5fa" />
+          <circle cx="24" cy="20" r="3.4" fill="#ffffff" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">MENDELU Graph Studio</span>
+        <span class="brand-subtitle">PEF MENDELU — Teorie grafů</span>
+      </div>
+    </div>
+
+    <nav class="topbar-nav" aria-label="Hlavní navigace">
+      <button type="button" class="nav-tab is-active" data-view="studio">
+        <span class="nav-dot"></span>
+        Studio
+      </button>
+      <button type="button" class="nav-tab" data-view="exam">
+        Písemka (A4)
+      </button>
+      <button type="button" class="nav-tab" data-view="library">
+        Knihovna &amp; Export
+        <span id="library-count-badge" class="badge badge-ice">0</span>
+      </button>
+    </nav>
+
+    <div class="topbar-meta">
+      <span id="active-graph-pill" class="graph-status-pill">Žádný aktivní graf</span>
+    </div>
+  </header>
+
+  <!-- Toast notification container -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: STUDIO                                                        -->
+  <!-- ===================================================================== -->
+  <main id="view-studio" class="view-section is-active">
+    <div class="studio-grid">
+      <!-- LEFT PANEL: Tvorba grafu -->
+      <aside class="panel panel-left no-print">
+        <div class="panel-header">
+          <h2>Tvorba grafu</h2>
+        </div>
+        <div class="subtabs" data-subtab-group="left">
+          <button type="button" class="subtab is-active" data-subtab="presets">Šablony (1 klik)</button>
+          <button type="button" class="subtab" data-subtab="generator">Generátor</button>
+          <button type="button" class="subtab" data-subtab="import">Import .tg</button>
+        </div>
+
+        <!-- Left Subtab 1: Šablony -->
+        <div id="left-presets" class="subtab-pane is-active">
+          <p class="panel-hint">
+            Vyberte didaktickou šablonu. Graf se vygeneruje, načte na plátno a automaticky spustí doporučený algoritmus.
+          </p>
+          <div id="presets-list" class="preset-cards">
+            <div class="loading-state">Načítám šablony…</div>
+          </div>
+        </div>
+
+        <!-- Left Subtab 2: Vlastní generátor -->
+        <div id="left-generator" class="subtab-pane">
+          <div id="generator-error" class="alert alert-error is-hidden" role="alert"></div>
+          <form id="generator-form" class="form-stack">
+            <div class="form-row-2">
+              <label class="field">
+                <span>Uzly (min)</span>
+                <input type="number" name="node_count_min" value="7" min="2" max="60" required />
+              </label>
+              <label class="field">
+                <span>Uzly (max)</span>
+                <input type="number" name="node_count_max" value="7" min="2" max="60" required />
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Hrany (min)</span>
+                <input type="number" name="edge_count_min" value="10" min="0" max="1800" required />
+              </label>
+              <label class="field">
+                <span>Hrany (max)</span>
+                <input type="number" name="edge_count_max" value="12" min="0" max="1800" required />
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Váha (min)</span>
+                <input type="number" name="weight_min" value="1" min="-100" max="1000" />
+              </label>
+              <label class="field">
+                <span>Váha (max)</span>
+                <input type="number" name="weight_max" value="15" min="-100" max="1000" />
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Počet grafů (1–50)</span>
+                <input type="number" name="count" value="1" min="1" max="50" required />
+              </label>
+              <label class="field">
+                <span>Seed (volitelné)</span>
+                <input type="number" name="seed" placeholder="Náhodný" />
+              </label>
+            </div>
+
+            <fieldset class="checkbox-grid">
+              <legend>Vlastnosti grafu</legend>
+              <label class="check-item"><input type="checkbox" name="directed" /> <span>Orientovaný</span></label>
+              <label class="check-item"><input type="checkbox" name="weighted" checked /> <span>Ohodnocený</span></label>
+              <label class="check-item"><input type="checkbox" name="connected" checked /> <span>Souvislý</span></label>
+              <label class="check-item"><input type="checkbox" name="acyclic" /> <span>Acyklický</span></label>
+              <label class="check-item"><input type="checkbox" name="bipartite" /> <span>Bipartitní</span></label>
+              <label class="check-item"><input type="checkbox" name="complete" /> <span>Úplný (Kₙ)</span></label>
+              <label class="check-item"><input type="checkbox" name="unique_weights" /> <span>Unikátní váhy</span></label>
+              <label class="check-item"><input type="checkbox" name="allow_negative_edge" /> <span>Záporná hrana</span></label>
+              <label class="check-item"><input type="checkbox" name="force_bridge" /> <span>Vynutit most</span></label>
+              <label class="check-item"><input type="checkbox" name="allow_loops" /> <span>Smyčky</span></label>
+              <label class="check-item"><input type="checkbox" name="allow_multiedges" /> <span>Násobné hrany</span></label>
+            </fieldset>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Název grafu</span>
+                <input type="text" name="title" maxlength="120" placeholder="např. Test — Dijkstra" />
+              </label>
+              <label class="field">
+                <span>Štítek (tag)</span>
+                <input type="text" name="tag" maxlength="80" placeholder="např. Cvičení 4" />
+              </label>
+            </div>
+
+            <div class="btn-stack">
+              <button type="submit" id="btn-generate" class="btn btn-primary btn-block">
+                Vygenerovat graf
+              </button>
+              <button type="button" id="btn-empty-canvas" class="btn btn-outline btn-block" title="Vytvořit prázdný graf a kreslit uzly kliknutím">
+                Prázdné plátno
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Left Subtab 3: Import .tg -->
+        <div id="left-import" class="subtab-pane">
+          <div class="import-block">
+            <h3 class="section-mini-title">Vzorové grafy MENDELU (.tg)</h3>
+            <div class="inline-action">
+              <select id="sample-select" class="select-input">
+                <option value="">— Vyberte vzorový soubor .tg —</option>
+              </select>
+              <button type="button" id="btn-import-sample" class="btn btn-primary btn-sm">Načíst</button>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <form id="import-tg-form" class="form-stack">
+            <h3 class="section-mini-title">Vlastní soubor nebo kód .tg</h3>
+            <div class="file-upload-row">
+              <label class="btn btn-outline btn-sm file-label">
+                Nahrát soubor .tg
+                <input type="file" id="tg-file-input" accept=".tg,.txt" hidden />
+              </label>
+              <span id="tg-file-name" class="muted-text">Žádný soubor</span>
+            </div>
+
+            <label class="field">
+              <span>Zdrojový kód (.tg)</span>
+              <textarea id="import-tg-text" rows="8" class="mono-textarea" placeholder="u A;&#10;u B;&#10;u C;&#10;h A - B 5 :h1;&#10;h B - C 3 :h2;"></textarea>
+            </label>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Název</span>
+                <input type="text" id="import-tg-title" value="Importovaný graf (.tg)" maxlength="120" />
+              </label>
+              <label class="field">
+                <span>Štítek</span>
+                <input type="text" id="import-tg-tag" value="Import .tg" maxlength="80" />
+              </label>
+            </div>
+
+            <div id="import-error" class="alert alert-error is-hidden" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary btn-block">Importovat graf</button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- CENTER PANEL: Interaktivní plátno -->
+      <section class="panel panel-center">
+        <!-- Compact Sleek Toolbar -->
+        <div class="canvas-toolbar no-print">
+          <div class="toolbar-row toolbar-row-top">
+            <div class="graph-title-group">
+              <h2 id="canvas-graph-title" class="canvas-title">Interaktivní plátno</h2>
+              <span id="canvas-seed-badge" class="badge badge-neutral is-hidden">Seed: —</span>
+              <span id="canvas-type-badge" class="badge badge-pef is-hidden">Neorientovaný</span>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" id="btn-save-layout" class="btn btn-xs btn-primary" disabled>
+                Uložit rozložení
+              </button>
+              <div class="btn-group">
+                <button type="button" id="btn-export-png" class="btn btn-xs btn-outline" disabled title="Export PNG ve vysokém rozlišení (3×)">PNG (3×)</button>
+                <button type="button" id="btn-export-svg" class="btn btn-xs btn-outline" disabled title="Export vektorového SVG">SVG</button>
+                <button type="button" id="btn-export-tg" class="btn btn-xs btn-outline" disabled title="Stáhnout zdrojový kód .tg">.tg</button>
+                <button type="button" id="btn-export-analysis-txt" class="btn btn-xs btn-outline" disabled title="Stáhnout textový rozbor grafu">Analýza (.txt)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar-row toolbar-row-controls">
+            <div class="control-cluster">
+              <span class="cluster-label">Rozložení:</span>
+              <div class="btn-group">
+                <button type="button" class="btn btn-xs btn-ghost" data-layout="circle" disabled>Kruh</button>
+                <button type="button" class="btn btn-xs btn-ghost" data-layout="force" disabled>Síla</button>
+                <button type="button" class="btn btn-xs btn-ghost" data-layout="layered" disabled>Vrstvy/DAG</button>
+                <button type="button" class="btn btn-xs btn-ghost" data-layout="bipartite" disabled>Bipartitní</button>
+                <button type="button" class="btn btn-xs btn-ghost" data-layout="tree" disabled>Strom</button>
+              </div>
+            </div>
+
+            <div class="control-cluster">
+              <span class="cluster-label">Úpravy:</span>
+              <div class="btn-group">
+                <button type="button" class="btn btn-xs btn-ghost is-active" data-edit-mode="select" disabled>Přesun</button>
+                <button type="button" class="btn btn-xs btn-ghost" data-edit-mode="add-node" disabled>Přidat uzel</button>
+                <button type="button" class="btn btn-xs btn-ghost" data-edit-mode="add-edge" disabled>Přidat hranu</button>
+                <button type="button" class="btn btn-xs btn-ghost btn-danger-ghost" data-edit-mode="delete" disabled>Smazat</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit mode helper banner -->
+        <div id="edit-mode-banner" class="edit-banner is-hidden no-print"></div>
+
+        <!-- SVG Stage -->
+        <div id="graph-canvas-wrap" class="canvas-stage">
+          <svg id="graph-svg" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vizualizace grafu"></svg>
+
+          <!-- Floating Figma/Miro-style Zoom Pill -->
+          <div class="floating-zoom-pill no-print" aria-label="Ovládání přiblížení">
+            <button type="button" id="btn-zoom-out" class="zoom-btn" title="Oddálit">−</button>
+            <button type="button" id="btn-zoom-reset" class="zoom-btn zoom-readout" title="Obnovit 100 %">100%</button>
+            <button type="button" id="btn-zoom-in" class="zoom-btn" title="Přiblížit">+</button>
+          </div>
+
+          <!-- Empty state overlay -->
+          <div id="canvas-empty-state" class="canvas-empty">
+            <div class="empty-card">
+              <div class="empty-icon" aria-hidden="true">◈</div>
+              <h3>Vítejte v MENDELU Graph Studio</h3>
+              <p>
+                Vyberte didaktickou šablonu vlevo, vygenerujte vlastní graf, začněte s prázdným plátnem nebo importujte soubor <code>.tg</code>.
+              </p>
+              <button type="button" id="btn-quick-start" class="btn btn-primary">
+                Načíst ukázkový graf (Dijkstra)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Algorithm Player Bar -->
+        <div id="algo-player" class="algo-player is-hidden no-print">
+          <div class="player-top">
+            <div class="player-controls">
+              <button type="button" id="btn-step-prev" class="btn btn-xs btn-outline" title="Předchozí krok">◀</button>
+              <button type="button" id="btn-step-play" class="btn btn-xs btn-primary" title="Přehrát / Pozastavit">▶ Přehrát</button>
+              <button type="button" id="btn-step-next" class="btn btn-xs btn-outline" title="Další krok">▶</button>
+              <span id="player-step-counter" class="step-counter">Krok 0 / 0</span>
+            </div>
+            <input type="range" id="player-slider" class="player-slider" min="0" max="0" value="0" aria-label="Krok algoritmu" />
+            <div class="player-legend">
+              <span class="legend-item"><i class="swatch swatch-active"></i>Zkoumaná</span>
+              <span class="legend-item"><i class="swatch swatch-accepted"></i>Přijatá</span>
+              <span class="legend-item"><i class="swatch swatch-rejected"></i>Zamítnutá</span>
+            </div>
+          </div>
+          <div class="player-caption">
+            <strong id="player-step-title">Krok algoritmu</strong>
+            <span id="player-step-desc">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Analýza & Nástroje (Strictly 4 clean tabs) -->
+      <aside class="panel panel-right no-print">
+        <div class="panel-header">
+          <h2>Analýza &amp; Nástroje</h2>
+        </div>
+        <div class="subtabs" data-subtab-group="right">
+          <button type="button" class="subtab is-active" data-subtab="algorithms">Algoritmy</button>
+          <button type="button" class="subtab" data-subtab="inspector">Inspektor</button>
+          <button type="button" class="subtab" data-subtab="matrices">Matice</button>
+          <button type="button" class="subtab" data-subtab="validator">Validátor &amp; .tg</button>
+        </div>
+
+        <!-- Right Tab 1: Algoritmy -->
+        <div id="right-algorithms" class="subtab-pane is-active">
+          <form id="algo-form" class="form-stack">
+            <label class="field">
+              <span>Algoritmus</span>
+              <select id="algo-select" class="select-input">
+                <optgroup label="Cesty (Test 2)">
+                  <option value="dijkstra">Dijkstrův algoritmus (nejkratší cesta)</option>
+                  <option value="bellman_ford">Bellman-Fordův algoritmus (záporné váhy)</option>
+                  <option value="floyd_warshall">Floyd-Warshall (všechny páry)</option>
+                  <option value="longest_path_dag">Nejdelší cesta v DAG (kritická)</option>
+                  <option value="widest_path">Nejširší cesta (max. úzké hrdlo)</option>
+                </optgroup>
+                <optgroup label="Kostry &amp; Průchody (Test 2)">
+                  <option value="kruskal">Kruskalův algoritmus (min. kostra)</option>
+                  <option value="prim">Primův / Jarníkův algoritmus (kostra)</option>
+                  <option value="max_spanning_tree">Maximální kostra grafu (MaxST)</option>
+                  <option value="bfs">Prohledávání do šířky (BFS)</option>
+                  <option value="dfs">Prohledávání do hloubky (DFS)</option>
+                </optgroup>
+                <optgroup label="Sítě &amp; Struktura">
+                  <option value="topological_sort">Topologické uspořádání (DAG)</option>
+                  <option value="max_flow">Maximální tok (Edmonds-Karp)</option>
+                  <option value="bridges_articulations">Mosty a artikulace (Tarjan)</option>
+                  <option value="bipartite">Test bipartitnosti (2-obarvení)</option>
+                </optgroup>
+              </select>
+            </label>
+
+            <div class="form-row-2" id="algo-node-selectors">
+              <label class="field">
+                <span>Počáteční uzel</span>
+                <select id="algo-source" class="select-input"></select>
+              </label>
+              <label class="field">
+                <span>Cílový uzel</span>
+                <select id="algo-target" class="select-input"></select>
+              </label>
+            </div>
+
+            <button type="submit" id="btn-run-algo" class="btn btn-primary btn-block" disabled>
+              Spustit &amp; krokovat
+            </button>
+          </form>
+
+          <div id="algo-output" class="algo-output">
+            <p class="muted-state">Vyberte algoritmus a klikněte na „Spustit &amp; krokovat“.</p>
+          </div>
+
+          <details id="bst-card" class="collapsible-card">
+            <summary>Binární vyhledávací strom (BST)</summary>
+            <div class="collapsible-body form-stack">
+              <button type="button" id="btn-bst-check" class="btn btn-outline btn-sm btn-block" disabled>
+                Ověřit BST
+              </button>
+              <div class="inline-action">
+                <input type="text" id="bst-insert-val" class="text-input" placeholder="Klíč (např. 42)" />
+                <button type="button" id="btn-bst-insert" class="btn btn-primary btn-sm" disabled>Vložit uzel</button>
+              </div>
+              <div class="inline-action">
+                <input type="text" id="bst-delete-val" class="text-input" placeholder="Klíč ke smazání" />
+                <button type="button" id="btn-bst-delete" class="btn btn-outline btn-sm" disabled>Smazat uzel</button>
+              </div>
+              <div id="bst-result"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Right Tab 2: Inspektor -->
+        <div id="right-inspector" class="subtab-pane">
+          <!-- Selected Node X Card -->
+          <div id="node-inspector-card" class="inspector-node-card">
+            <div class="inspector-node-header">
+              <span class="section-mini-title" style="margin:0">Inspektor uzlu X</span>
+              <select id="inspector-node-select" class="select-input select-compact" aria-label="Vybraný uzel X"></select>
+            </div>
+            <div id="node-inspector-body">
+              <p class="muted-state">Načtěte graf nebo klikněte na uzel na plátně.</p>
+            </div>
+          </div>
+
+          <!-- 10 Properties Grid -->
+          <div class="prop-section">
+            <h3 class="section-mini-title">10 vlastností grafu (MENDELU)</h3>
+            <div id="properties-grid-wrap">
+              <p class="muted-state">Načtěte graf pro zobrazení vlastností.</p>
+            </div>
+          </div>
+
+          <!-- Collapsible Extremes & Quick Queries (Test 1) -->
+          <details id="extremes-card" class="collapsible-card">
+            <summary>Extrémy &amp; Rychlé dotazy (Test 1)</summary>
+            <div class="collapsible-body form-stack">
+              <div id="global-extremes-box">
+                <p class="muted-text">Načtěte graf pro výpočet extrémů.</p>
+              </div>
+
+              <hr class="divider-tight" />
+
+              <form id="filter-form" class="form-stack">
+                <span class="mini-label">Rychlý filtr uzlů a hran</span>
+                <div class="form-row-2">
+                  <label class="field">
+                    <span>Typ stupně</span>
+                    <select id="filter-degree-type" class="select-input">
+                      <option value="total">Celkový (d)</option>
+                      <option value="in">Vstupní (d⁻)</option>
+                      <option value="out">Výstupní (d⁺)</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Přesný stupeň k</span>
+                    <input type="number" id="filter-exact-degree" min="0" placeholder="např. 3" />
+                  </label>
+                </div>
+                <div class="inline-action">
+                  <input type="number" id="filter-exact-weight" step="any" class="text-input" placeholder="Přesná váha hrany w" />
+                  <button type="submit" id="btn-filter-run" class="btn btn-primary btn-sm" disabled>Filtrovat</button>
+                </div>
+                <div id="filter-result"></div>
+              </form>
+
+              <hr class="divider-tight" />
+
+              <form id="walks-form" class="form-stack">
+                <span class="mini-label">Sledy délky k (z A^k)</span>
+                <div class="form-row-3">
+                  <label class="field">
+                    <span>Zdroj</span>
+                    <select id="walks-source" class="select-input"></select>
+                  </label>
+                  <label class="field">
+                    <span>Cíl</span>
+                    <select id="walks-target" class="select-input"></select>
+                  </label>
+                  <label class="field">
+                    <span>Délka k</span>
+                    <input type="number" id="walks-length" value="3" min="1" max="8" required />
+                  </label>
+                </div>
+                <button type="submit" id="btn-walks-run" class="btn btn-outline btn-sm btn-block" disabled>
+                  Najít sledy
+                </button>
+                <div id="walks-result"></div>
+              </form>
+            </div>
+          </details>
+        </div>
+
+        <!-- Right Tab 3: Matice -->
+        <div id="right-matrices" class="subtab-pane">
+          <form id="matrix-form" class="form-stack">
+            <div class="matrix-selector-row">
+              <label class="field" style="flex:1">
+                <span>Typ matice</span>
+                <select id="matrix-type-select" class="select-input">
+                  <option value="adjacency_binary">Matice sousednosti (0/1) — A</option>
+                  <option value="adjacency_weighted">Matice sousednosti (váhy) — W</option>
+                  <option value="adjacency_power">Mocnina matice sousednosti — A^k</option>
+                  <option value="sign">Znaménková matice</option>
+                  <option value="incidence">Matice incidence — I</option>
+                  <option value="direct_distance">Přímé vzdálenosti — D^(0)</option>
+                  <option value="direct_predecessor">Přímí předchůdci — P^(0)</option>
+                  <option value="distance">Nejkratší vzdálenosti — D</option>
+                  <option value="predecessor">Matice předchůdců — P</option>
+                  <option value="laplacian">Laplaceova matice — L</option>
+                </select>
+              </label>
+              <label class="field is-hidden" id="matrix-power-wrap" style="width:68px">
+                <span>Mocnina k</span>
+                <input type="number" id="matrix-power-input" value="3" min="1" max="10" />
+              </label>
+            </div>
+
+            <!-- Cell Query & Search Bar -->
+            <div class="query-card">
+              <span class="mini-label">Dotaz na buňku [Řádek, Sloupec] &amp; Hledání</span>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Řádek</span>
+                  <select id="matrix-row-select" class="select-input">
+                    <option value="">— Vše —</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Sloupec</span>
+                  <select id="matrix-col-select" class="select-input">
+                    <option value="">— Vše —</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Hledat hodnotu</span>
+                  <input type="text" id="matrix-search-input" placeholder="např. 0, 1, ∞" />
+                </label>
+                <label class="field is-hidden" id="matrix-min-walks-wrap">
+                  <span>Min. sledů</span>
+                  <input type="number" id="matrix-min-walks-input" min="1" placeholder="např. 2" />
+                </label>
+              </div>
+              <button type="submit" id="btn-matrix-query" class="btn btn-primary btn-sm btn-block" disabled>
+                Zobrazit / Dotázat matici
+              </button>
+            </div>
+          </form>
+
+          <div id="matrix-query-answer" class="matrix-answer-box is-hidden"></div>
+          <div id="matrix-stats-strip" class="matrix-stats-strip is-hidden"></div>
+          <div id="matrix-table-container" class="matrix-table-container">
+            <p class="muted-state">Načtěte graf pro zobrazení a dotazování matic.</p>
+          </div>
+
+          <div style="margin-top:12px">
+            <button type="button" id="btn-export-matrices-zip" class="btn btn-outline btn-sm btn-block" disabled>
+              Stáhnout všechny matice (ZIP CSV)
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Tab 4: Validátor & .tg -->
+        <div id="right-validator" class="subtab-pane">
+          <h3 class="section-mini-title">Validátor studentské odpovědi</h3>
+          <p class="panel-hint">
+            Ověřte odpověď oproti přesnému výpočtu (včetně podpory více optimálních řešení).
+          </p>
+          <form id="grader-form" class="form-stack">
+            <label class="field">
+              <span>Typ úlohy</span>
+              <select id="grader-task" class="select-input">
+                <option value="mst">Minimální kostra (MST)</option>
+                <option value="shortest_path">Nejkratší cesta</option>
+                <option value="topological_sort">Topologické uspořádání</option>
+              </select>
+            </label>
+
+            <div class="form-row-2" id="grader-node-selectors">
+              <label class="field">
+                <span>Startovní uzel</span>
+                <select id="grader-source" class="select-input"></select>
+              </label>
+              <label class="field">
+                <span>Cílový uzel</span>
+                <select id="grader-target" class="select-input"></select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Odpověď studenta</span>
+              <textarea id="grader-answer" rows="3" class="mono-textarea" placeholder="např. h1, h3, h5 nebo A -> C -> F"></textarea>
+            </label>
+
+            <button type="submit" id="btn-grade" class="btn btn-primary btn-block" disabled>
+              Vyhodnotit odpověď
+            </button>
+          </form>
+
+          <div id="grader-result" class="grader-result"></div>
+
+          <hr class="divider" />
+
+          <h3 class="section-mini-title">Zdrojový kód (.tg)</h3>
+          <div class="code-toolbar">
+            <button type="button" id="btn-copy-tg" class="btn btn-xs btn-outline" disabled>Kopírovat</button>
+            <button type="button" id="btn-download-tg-panel" class="btn btn-xs btn-outline" disabled>Stáhnout .tg</button>
+          </div>
+          <pre id="tg-code-preview" class="code-preview"><code>// Žádný načtený graf</code></pre>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PÍSEMKA (A4)                                                  -->
+  <!-- ===================================================================== -->
+  <section id="view-exam" class="view-section">
+    <div class="exam-controls no-print">
+      <div class="exam-controls-stack">
+        <!-- Row 1: Test, Skupina & Export -->
+        <div class="exam-controls-row">
+          <div class="exam-control-group">
+            <label class="inline-field">
+              <span>Název testu:</span>
+              <input type="text" id="exam-name-input" class="text-input input-exam-name" value="Test1" maxlength="80" />
+            </label>
+            <label class="inline-field">
+              <span>Skupina:</span>
+              <input type="text" id="exam-group-input" list="exam-group-list" class="text-input input-exam-group" value="A" maxlength="20" />
+              <datalist id="exam-group-list">
+                <option value="A"></option>
+                <option value="B"></option>
+                <option value="C"></option>
+                <option value="D"></option>
+                <option value="E"></option>
+                <option value="F"></option>
+                <option value="G"></option>
+                <option value="H"></option>
+              </datalist>
+            </label>
+            <button type="button" id="btn-exam-next-group" class="btn btn-outline btn-sm" title="Posunout skupinu (A → B) a vygenerovat nový graf">
+              Další skupina →
+            </button>
+          </div>
+
+          <div class="exam-control-group">
+            <div class="segmented-toggle" role="group" aria-label="Režim písemky">
+              <button type="button" id="btn-exam-student" class="seg-btn is-active" data-exam-mode="student">
+                Zadání pro studenta
+              </button>
+              <button type="button" id="btn-exam-key" class="seg-btn" data-exam-mode="key">
+                Autorské řešení (Klíč)
+              </button>
+            </div>
+
+            <button type="button" id="btn-exam-print" class="btn btn-primary btn-sm">
+              Vytisknout / PDF
+            </button>
+            <button type="button" id="btn-exam-zip" class="btn btn-outline btn-sm" title="Stáhnout ZIP balíček (.tg, analýza, klíč JSON/CSV, matice CSV)">
+              Stáhnout balíček (ZIP)
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Parametry grafu & Úloha přímo v Písemce -->
+        <div class="exam-controls-row exam-controls-row-secondary">
+          <div class="exam-control-group">
+            <label class="inline-field">
+              <span>Úloha:</span>
+              <select id="exam-algo-select" class="select-input">
+                <optgroup label="Test 1 — Základní analýza">
+                  <option value="test1_analysis">Test 1 — Vlastnosti, uzel X &amp; matice</option>
+                </optgroup>
+                <optgroup label="Cesty (Test 2)">
+                  <option value="dijkstra">Dijkstrův algoritmus</option>
+                  <option value="bellman_ford">Bellman-Fordův algoritmus</option>
+                  <option value="floyd_warshall">Floyd-Warshall</option>
+                  <option value="longest_path_dag">Nejdelší cesta v DAG</option>
+                  <option value="widest_path">Nejširší cesta</option>
+                </optgroup>
+                <optgroup label="Kostry &amp; Průchody (Test 2)">
+                  <option value="kruskal">Kruskalův algoritmus (MST)</option>
+                  <option value="prim">Primův algoritmus (MST)</option>
+                  <option value="max_spanning_tree">Maximální kostra (MaxST)</option>
+                  <option value="bfs">BFS (do šířky)</option>
+                  <option value="dfs">DFS (do hloubky)</option>
+                </optgroup>
+                <optgroup label="Sítě &amp; Struktura">
+                  <option value="topological_sort">Topologické uspořádání</option>
+                  <option value="max_flow">Maximální tok</option>
+                  <option value="bridges_articulations">Mosty a artikulace</option>
+                  <option value="bipartite">Bipartitnost grafu</option>
+                </optgroup>
+              </select>
+            </label>
+
+            <!-- Context selectors for Algorithms -->
+            <label class="inline-field is-hidden" id="exam-source-wrap">
+              <span>Start:</span>
+              <select id="exam-source-select" class="select-input select-sm"></select>
+            </label>
+            <label class="inline-field is-hidden" id="exam-target-wrap">
+              <span>Cíl:</span>
+              <select id="exam-target-select" class="select-input select-sm"></select>
+            </label>
+
+            <!-- Context selectors for Test 1 -->
+            <label class="inline-field" id="exam-focus-wrap">
+              <span>Uzel X:</span>
+              <select id="exam-focus-node-select" class="select-input select-sm"></select>
+            </label>
+            <label class="inline-field" id="exam-matrix-wrap">
+              <span>Matice:</span>
+              <select id="exam-matrix-select" class="select-input select-md">
+                <option value="incidence">Matice incidence (I)</option>
+                <option value="adjacency_binary">Sousednost (0/1)</option>
+                <option value="adjacency_weighted">Sousednost (váhy)</option>
+                <option value="adjacency_power">Mocnina A^k</option>
+                <option value="sign">Znaménková</option>
+                <option value="direct_distance">Přímé vzdálenosti D^(0)</option>
+                <option value="distance">Vzdálenosti D</option>
+                <option value="laplacian">Laplaceova L</option>
+              </select>
+            </label>
+            <label class="inline-field is-hidden" id="exam-power-wrap">
+              <span>k:</span>
+              <input type="number" id="exam-matrix-power" class="text-input input-exam-num" value="3" min="1" max="10" />
+            </label>
+          </div>
+
+          <div class="exam-control-group">
+            <label class="inline-field">
+              <span>Uzly:</span>
+              <input type="number" id="exam-nodes" class="text-input input-exam-num" value="7" min="2" max="60" />
+            </label>
+            <label class="inline-field">
+              <span>Hrany:</span>
+              <input type="number" id="exam-edges" class="text-input input-exam-num" value="11" min="0" max="1800" />
+            </label>
+
+            <div class="exam-checks-inline">
+              <label class="check-item"><input type="checkbox" id="exam-directed" /> <span>Orient.</span></label>
+              <label class="check-item"><input type="checkbox" id="exam-weighted" checked /> <span>Ohodn.</span></label>
+              <label class="check-item"><input type="checkbox" id="exam-acyclic" /> <span>Acykl.</span></label>
+              <label class="check-item"><input type="checkbox" id="exam-unique-weights" /> <span>Unik. váhy</span></label>
+              <label class="check-item"><input type="checkbox" id="exam-negative" /> <span>Záporné</span></label>
+            </div>
+
+            <button type="button" id="btn-exam-generate" class="btn btn-primary btn-sm">
+              Vygenerovat graf
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exam-workspace">
+      <article id="exam-sheet" class="a4-sheet">
+        <div class="exam-empty-msg">
+          Vygenerujte graf pomocí ovládací lišty výše nebo načtěte graf ve Studiu pro sestavení tiskové písemky A4.
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: KNIHOVNA & EXPORT                                             -->
+  <!-- ===================================================================== -->
+  <section id="view-library" class="view-section no-print">
+    <div class="library-container">
+      <div class="library-header">
+        <div>
+          <h2>Knihovna grafů &amp; Hromadný export</h2>
+          <p class="panel-hint">Správa vygenerovaných a importovaných grafů, filtrování podle štítků a export pro UIS / archivaci.</p>
+        </div>
+        <div class="library-batch-actions">
+          <span id="library-selected-count" class="muted-text">Vybráno: 0</span>
+          <button type="button" id="btn-batch-zip" class="btn btn-outline btn-sm" disabled>Stáhnout ZIP (.tg)</button>
+          <button type="button" id="btn-batch-csv" class="btn btn-outline btn-sm" disabled>Export CSV (UIS)</button>
+          <button type="button" id="btn-batch-json" class="btn btn-outline btn-sm" disabled>Export JSON</button>
+        </div>
+      </div>
+
+      <div class="library-filters">
+        <input type="search" id="library-search" class="text-input" placeholder="Hledat podle názvu, štítku nebo seedu…" />
+        <select id="library-tag-filter" class="select-input">
+          <option value="">Všechny štítky</option>
+        </select>
+        <button type="button" id="btn-library-refresh" class="btn btn-ghost btn-sm">Obnovit</button>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="col-check">
+                <input type="checkbox" id="library-select-all" aria-label="Vybrat vše" />
+              </th>
+              <th>Název</th>
+              <th>Štítek</th>
+              <th>Uzly / Hrany</th>
+              <th>Typ</th>
+              <th>Seed</th>
+              <th>Vytvořeno</th>
+              <th class="col-actions">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="library-tbody">
+            <tr>
+              <td colspan="8" class="empty-cell">Načítám knihovnu grafů…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightweight Modal for Edge Weight Add / Edit -->
+  <div id="edge-weight-modal" class="modal-backdrop is-hidden no-print" role="dialog" aria-modal="true" aria-labelledby="edge-modal-title">
+    <div class="modal-card">
+      <h3 id="edge-modal-title">Váha hrany</h3>
+      <p id="edge-modal-desc" class="panel-hint">Zadejte váhu hrany:</p>
+      <form id="edge-weight-form" class="form-stack">
+        <label class="field">
+          <span>Váha hrany</span>
+          <input type="number" id="edge-weight-input" step="any" value="1" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="btn-edge-modal-cancel" class="btn btn-ghost">Zrušit</button>
+          <button type="submit" id="btn-edge-modal-submit" class="btn btn-primary">Uložit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Scripts (Zero build step, 100% offline) -->
+  <script src="js/api.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/exam.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
