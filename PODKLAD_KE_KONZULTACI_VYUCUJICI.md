@@ -3,8 +3,7 @@
 **Téma práce:** Webová aplikace na generování grafů pro potřeby výuky teorie grafů  
 **Autor:** Bc. Vojtěch Střílka (`xstrilka@mendelu.cz`)  
 **Vedoucí práce:** Ing. Pavel Haluza, Ph.D.  
-**Pracoviště:** Ústav informatiky, PEF MENDELU v Brně  
-**Zdrojový kód (ukázková větev):** `https://github.com/xvojcekx/Diplomka` (větev `antigravity-studio`)
+**Pracoviště:** Ústav informatiky, PEF MENDELU v Brně
 
 ---
 
@@ -55,7 +54,7 @@ Celé rozhraní tvoří tři propojené plochy (*Studio*, *Písemka A4*, *Knihov
 ### Scénář 3: Tisková písemka A4 se Skupinami (`A, B, C…`), autorským klíčem a exportem pro UIS
 * Přímo v horní liště **Písemky (A4)** lze nastavit parametry grafu (počet uzlů, hran, orientovanost, ohodnocení, acykličnost, unikátní či záporné váhy), název písemky a označení **Skupiny (`A, B, C…`)**.
 * Tlačítkem **Další skupina →** vznikne obratem stejně obtížná další varianta. Přepínačem lze volit mezi **Zadáním pro studenta** (s prázdnou návodnou tabulkou) a **Autorským řešením (Klíčem)** s vyplněnými mezivýsledky.
-* Při tisku do PDF se ovládací lišty skryjí a automaticky se předvyplní spárovaný název souboru (`Písemka_1_Skupina_A_ZADANI` / `_KLIC`). Tlačítko **Stáhnout balíček (ZIP)** vyexportuje pohromadě `.tg` předpis, protokol `_analyza.txt`, klíč v CSV/JSON i matice.
+* Při tisku do PDF se ovládací lišty skryjí a automaticky se předvyplní spárovaný název souboru (`Pisemka_1_Skupina_A_ZADANI` / `_KLIC`). Tlačítko **Stáhnout balíček (ZIP)** vyexportuje pohromadě `.tg` předpis, protokol `_analyza.txt`, klíč v CSV/JSON i matice.
 
 ![Tiskový pracovní list písemky A4 — synchronizované parametry, Skupina A a Autorské řešení](docs_assets/03_pisemka_a4.png)
 
@@ -63,8 +62,8 @@ Celé rozhraní tvoří tři propojené plochy (*Studio*, *Písemka A4*, *Knihov
 
 ## 3. Technické shrnutí a jak aplikaci spustit
 
-* **Ověřené spuštění v Dockeru (1 příkaz):** v adresáři `ANTIGRAVITY/` stačí spustit `docker compose up --build` a otevřít `http://localhost:8000` (opakované spuštění `docker compose up` funguje plně **offline bez internetu**).
-* **Spolehlivost a přenositelnost:** 4 runtime Python knihovny (`FastAPI`, `Uvicorn`, `NetworkX`, `Pydantic`), lokální databáze v jediném souboru `data/studio.db` (SQLite) a **111 automatizovaných testů (`pytest`)** ověřujících všech 20 cvičných souborů `01.tg`–`20.tg`, binární stromy `u *;`, multigrafy, matice i algoritmy.
+* **Ověřené spuštění v Dockeru (1 příkaz):** v adresáři aplikace stačí spustit `docker compose up --build` a otevřít `http://localhost:8000` (opakované spuštění `docker compose up` funguje plně **offline bez internetu**).
+* **Spolehlivost a přenositelnost:** 4 runtime Python knihovny (`FastAPI`, `Uvicorn`, `NetworkX`, `Pydantic`), lokální databáze v jediném souboru `data/studio.db` (SQLite) a **114 automatizovaných testů (`pytest`)** ověřujících všech 20 cvičných souborů `01.tg`–`20.tg`, binární stromy `u *;`, multigrafy, matice i algoritmy.
 
 ---
 
@@ -86,7 +85,8 @@ Aby výsledná aplikace i text diplomové práce přesně odpovídaly Vašim př
 
 **2. Značení uzlů na obrázcích a v tabulkách:**
 * [ ] Ponechat čisté značení **`A, B, C…`** (shodné se soubory `01.tg`–`20.tg`).
-* [ ] Přepnout na duální značení **`A (0), B (1)…`**, případně čistě číselné **`1, 2, 3…`**.
+* [ ] Přepnout na duální značení **`A (0), B (1)…`**.
+* [ ] Přepnout na čistě číselné značení **`1, 2, 3…`**.
 
 **3. Záložka „Validátor“** *(slouží k rychlé kontrole, zda studentem odevzdaná jiná kostra / cesta s optimální vahou je skutečně platným řešením bez cyklů)*:
 * [ ] **Ponechat** v rozhraní (hodí se při ručním opravování písemek s víceznačným řešením).
