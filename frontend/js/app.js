@@ -40,15 +40,21 @@
 
   function showToast(message, isError = false) {
     const container = $("#toast-container");
+    while (container.children.length >= 2) {
+      container.firstElementChild.remove();
+    }
     const toast = document.createElement("div");
     toast.className = `toast${isError ? " is-error" : ""}`;
+    toast.title = "Kliknutím zavřete upozornění";
     toast.textContent = message;
-    container.appendChild(toast);
-    setTimeout(() => {
+    const dismiss = () => {
       toast.style.opacity = "0";
-      toast.style.transition = "opacity 0.2s ease";
-      setTimeout(() => toast.remove(), 220);
-    }, 3400);
+      toast.style.transition = "opacity 0.18s ease";
+      setTimeout(() => toast.remove(), 200);
+    };
+    toast.addEventListener("click", dismiss);
+    container.appendChild(toast);
+    setTimeout(dismiss, 3200);
   }
 
   function formatDate(isoStr) {
@@ -87,15 +93,39 @@
     return clean || fallback;
   }
 
-  function incrementGroupCode(raw) {
-    const g = String(raw || "A").trim().toUpperCase();
-    if (/^\d+$/.test(g)) return String(Number(g) + 1);
-    if (/^[A-Z]$/.test(g)) {
-      return g === "Z" ? "AA" : String.fromCharCode(g.charCodeAt(0) + 1);
+  function normalizeGroupCode(raw) {
+    let g = String(raw || "").trim();
+    g = g.replace(/^skupina[\s:\-_]+/i, "").trim();
+    return g || "A";
+  }
+
+  function incrementAlphaCode(str) {
+    const isLower = str === str.toLowerCase();
+    const chars = str.toUpperCase().split("");
+    let carry = 1;
+    for (let i = chars.length - 1; i >= 0 && carry; i--) {
+      const code = chars[i].charCodeAt(0) - 65 + carry;
+      if (code >= 26) {
+        chars[i] = "A";
+        carry = 1;
+      } else {
+        chars[i] = String.fromCharCode(65 + code);
+        carry = 0;
+      }
     }
-    const match = g.match(/^([A-Z]+)(\d+)$/);
+    if (carry) chars.unshift("A");
+    const out = chars.join("");
+    return isLower ? out.toLowerCase() : out;
+  }
+
+  function incrementGroupCode(raw) {
+    const trimmed = String(raw || "").trim().replace(/^skupina[\s:\-_]+/i, "").trim();
+    if (!trimmed) return "A";
+    if (/^\d+$/.test(trimmed)) return String(Number(trimmed) + 1);
+    if (/^[A-Za-z]+$/.test(trimmed)) return incrementAlphaCode(trimmed);
+    const match = trimmed.match(/^(.*?)(\d+)$/);
     if (match) return `${match[1]}${Number(match[2]) + 1}`;
-    return `${g}2`;
+    return `${trimmed}2`;
   }
 
   /* =========================================================================
@@ -201,6 +231,8 @@
       "#btn-walks-run",
       "#btn-matrix-query",
       "#btn-export-matrices-zip",
+      "#btn-exam-print",
+      "#btn-exam-zip",
     ];
     nodeButtons.forEach((sel) => {
       const el = $(sel);
@@ -377,6 +409,11 @@
         const bstCard = $("#bst-card");
         if (bstCard) bstCard.open = true;
         await runBSTOperation("check");
+        const bstAlgo = getUtils().ALGO_NEEDS[recommendedAlgo] ? recommendedAlgo : "bfs";
+        $("#algo-select").value = bstAlgo;
+        $("#exam-algo-select").value = bstAlgo;
+        updateAlgoNodeVisibility();
+        await runSelectedAlgorithm();
       } else if (getUtils().ALGO_NEEDS[recommendedAlgo]) {
         $("#algo-select").value = recommendedAlgo;
         $("#exam-algo-select").value = recommendedAlgo;
@@ -468,6 +505,8 @@
           showToast(
             graphs.length === 1
               ? `Vygenerován graf: ${graphs[0].title}`
+              : graphs.length >= 2 && graphs.length <= 4
+              ? `Vygenerovány ${graphs.length} grafy (první otevřen ve Studiu).`
               : `Vygenerováno ${graphs.length} grafů (první otevřen ve Studiu).`
           );
         }
@@ -672,6 +711,9 @@
   function closeEdgeWeightModal() {
     state.edgeModal = null;
     $("#edge-weight-modal").classList.add("is-hidden");
+    if (canvas && typeof canvas.clearEdgeSource === "function") {
+      canvas.clearEdgeSource();
+    }
   }
 
   function bindCanvasEvents() {
@@ -1275,6 +1317,18 @@
       syncMatrixAxisSelectors(rowLabels, colLabels);
     }
 
+    // 0. Matrix didactic note / warning (e.g. negative cycle or directed Laplacian)
+    const noteBox = $("#matrix-note-box");
+    if (noteBox) {
+      if (res.note) {
+        noteBox.innerHTML = `<div class="alert alert-amber">${escapeHTML(res.note)}</div>`;
+        noteBox.classList.remove("is-hidden");
+      } else {
+        noteBox.innerHTML = "";
+        noteBox.classList.add("is-hidden");
+      }
+    }
+
     // 1. Cell query / search / min_walks answer box
     const answerParts = [];
     const cellObj = res.cell_query || res.cell || null;
@@ -1332,22 +1386,41 @@
     // 2. Matrix statistics strip
     const stats = res.stats || computeFallbackMatrixStats(matrix);
     if (stats) {
-      const zRows = Array.isArray(stats.zero_rows) ? stats.zero_rows.length : stats.zero_rows ?? 0;
-      const zCols = Array.isArray(stats.zero_cols) ? stats.zero_cols.length : stats.zero_cols ?? 0;
-      const diagInfo =
-        stats.diagonal_sum !== undefined
-          ? stats.diagonal_sum
-          : stats.diag_ones !== undefined
-          ? `${stats.diag_ones}×1 / ${stats.diag_zeros ?? 0}×0`
-          : "—";
-      const items = [
-        ["Nuly", stats.zeros ?? stats.zero_count ?? "—"],
-        ["Jedničky", stats.ones ?? stats.one_count ?? "—"],
-        ["Nenulové", stats.nonzero ?? stats.nonzeros ?? stats.nonzero_count ?? "—"],
-        ["Diagonála", diagInfo],
-        ["Nul. řádky", zRows],
-        ["Nul. sloupce", zCols],
-      ];
+      let items;
+      if (res.matrix_type === "sign" || stats.plus_count !== undefined) {
+        items = [
+          ["Kladné (+)", stats.plus_count ?? stats.positive ?? 0],
+          ["Záporné (−)", stats.minus_count ?? stats.negative ?? 0],
+          ["Rozměr", `${stats.rows ?? rowLabels.length}×${stats.cols ?? colLabels.length}`],
+        ];
+      } else if (
+        res.matrix_type === "predecessor" ||
+        res.matrix_type === "direct_predecessor" ||
+        stats.defined_count !== undefined
+      ) {
+        items = [
+          ["Definované", stats.defined_count ?? stats.nonzero ?? 0],
+          ["Prázdné (−)", stats.empty_count ?? 0],
+          ["Rozměr", `${stats.rows ?? rowLabels.length}×${stats.cols ?? colLabels.length}`],
+        ];
+      } else {
+        const zRows = Array.isArray(stats.zero_rows) ? stats.zero_rows.length : stats.zero_rows ?? 0;
+        const zCols = Array.isArray(stats.zero_cols) ? stats.zero_cols.length : stats.zero_cols ?? 0;
+        items = [
+          ["Nuly", stats.zeros ?? stats.zero_count ?? "—"],
+          ["Jedničky", stats.ones ?? stats.one_count ?? "—"],
+          ["Nenulové", stats.nonzero ?? stats.nonzeros ?? stats.nonzero_count ?? "—"],
+        ];
+        if (stats.unreachable_count !== undefined) {
+          items.push(["Nedosaž. (∞)", stats.unreachable_count]);
+        } else if (stats.is_square !== false && stats.diag_ones !== null && stats.diag_ones !== undefined) {
+          items.push(["Diagonála", `${stats.diag_ones}×1 / ${stats.diag_zeros ?? 0}×0`]);
+        } else {
+          items.push(["Rozměr", `${stats.rows ?? rowLabels.length}×${stats.cols ?? colLabels.length}`]);
+        }
+        items.push(["Nul. řádky", zRows]);
+        items.push(["Nul. sloupce", zCols]);
+      }
       statsStrip.innerHTML = items
         .map(
           ([lbl, val]) => `
@@ -1462,10 +1535,11 @@
           parts.push(`<div><strong>Uzly (st. = ${escapeHTML(degRaw)}):</strong> ${escapeHTML(nStr)} (${matchedNodes.length})</div>`);
         }
         if (weightRaw) {
+          const edgeSep = state.graph && state.graph.directed ? "→" : "—";
           const eStr = matchedEdges.length
             ? matchedEdges
                 .map((ed) =>
-                  typeof ed === "string" ? ed : `${ed.label || ed.id} (${ed.source}-${ed.target})`
+                  typeof ed === "string" ? ed : `${ed.label || ed.id} (${ed.source}${edgeSep}${ed.target})`
                 )
                 .join(", ")
             : "žádné";
@@ -1630,6 +1704,8 @@
         numericWeights.length > 1 &&
         new Set(numericWeights).size === numericWeights.length;
     }
+    const genBtn = $("#btn-exam-generate");
+    if (genBtn) genBtn.classList.remove("is-dirty");
   }
 
   function syncExamSelectors() {
@@ -1658,7 +1734,7 @@
       matrixType: $("#exam-matrix-select").value || "incidence",
       matrixPower: Number($("#exam-matrix-power").value) || 3,
       examName: $("#exam-name-input").value.trim() || "Písemka 1",
-      group: $("#exam-group-input").value.trim() || "A",
+      group: normalizeGroupCode($("#exam-group-input").value),
       mode: state.examMode,
     });
   }
@@ -1670,7 +1746,7 @@
     }
 
     const examName = $("#exam-name-input").value.trim() || "Písemka 1";
-    const group = ($("#exam-group-input").value.trim() || "A").toUpperCase();
+    const group = normalizeGroupCode($("#exam-group-input").value);
     const task = $("#exam-algo-select").value;
 
     const nodesCount = Math.max(2, Math.min(60, Number($("#exam-nodes").value) || 7));
@@ -1726,9 +1802,13 @@
   }
 
   function printExamWithFilename() {
+    if (!state.graph || !Array.isArray(state.graph.nodes) || state.graph.nodes.length === 0) {
+      showToast("Graf je prázdný (0 uzlů) – nejprve vygenerujte nebo načtěte graf.", true);
+      return;
+    }
     const origTitle = document.title;
-    const testSlug = sanitizeTitleToken($("#exam-name-input").value.trim(), "Test1");
-    const groupSlug = sanitizeTitleToken($("#exam-group-input").value.trim().toUpperCase(), "A");
+    const testSlug = sanitizeTitleToken($("#exam-name-input").value.trim(), "Pisemka_1");
+    const groupSlug = sanitizeTitleToken(normalizeGroupCode($("#exam-group-input").value), "A");
     const suffix = state.examMode === "key" ? "KLIC" : "ZADANI";
     document.title = `${testSlug}_Skupina_${groupSlug}_${suffix}`;
 
@@ -1745,12 +1825,12 @@
   }
 
   async function downloadExamZipPackage() {
-    if (!state.graph) {
-      showToast("Nejprve vygenerujte nebo načtěte graf pro písemku.", true);
+    if (!state.graph || !Array.isArray(state.graph.nodes) || state.graph.nodes.length === 0) {
+      showToast("Graf je prázdný (0 uzlů) – nejprve vygenerujte nebo načtěte graf.", true);
       return;
     }
-    const exam_name = $("#exam-name-input").value.trim() || "Test1";
-    const group = ($("#exam-group-input").value.trim() || "A").toUpperCase();
+    const exam_name = $("#exam-name-input").value.trim() || "Písemka 1";
+    const group = normalizeGroupCode($("#exam-group-input").value);
     const task_type = $("#exam-algo-select").value;
     const isTest1 = task_type === "test1_analysis";
     const needs = isTest1
@@ -1816,6 +1896,22 @@
     $("#exam-focus-node-select").addEventListener("change", renderExamView);
     $("#exam-name-input").addEventListener("input", renderExamView);
     $("#exam-group-input").addEventListener("input", renderExamView);
+
+    [
+      "#exam-nodes",
+      "#exam-edges",
+      "#exam-directed",
+      "#exam-weighted",
+      "#exam-acyclic",
+      "#exam-unique-weights",
+      "#exam-negative",
+    ].forEach((sel) => {
+      const el = $(sel);
+      if (el) {
+        el.addEventListener("input", () => $("#btn-exam-generate").classList.add("is-dirty"));
+        el.addEventListener("change", () => $("#btn-exam-generate").classList.add("is-dirty"));
+      }
+    });
 
     $$("[data-exam-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -277,6 +277,11 @@ body {
   background: var(--pef-blue-hover);
 }
 
+.btn.is-dirty {
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.3);
+  border-color: var(--state-active);
+}
+
 .btn-secondary {
   background: var(--pef-accent);
   color: #ffffff;
@@ -1879,7 +1884,9 @@ body {
    View 3: Knihovna & Export
    ========================================================================== */
 .library-container {
-  max-width: 1240px;
+  width: 100%;
+  max-width: min(1240px, 100%);
+  min-width: 0;
   margin: 0 auto;
   padding: 20px;
 }
@@ -1922,16 +1929,22 @@ body {
   max-width: 220px;
 }
 
-.table-card {
+.table-card,
+.library-card,
+.library-table-wrap {
+  width: 100%;
+  max-width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table {
   width: 100%;
+  min-width: 760px;
   border-collapse: collapse;
   font-size: 13px;
 }
@@ -2026,16 +2039,20 @@ body {
 
 .toast-container {
   position: fixed;
-  bottom: 18px;
-  right: 18px;
+  top: calc(var(--topbar-h) + 10px);
+  bottom: auto;
+  right: 16px;
   z-index: 70;
   display: flex;
   flex-direction: column;
   gap: 8px;
   max-width: 360px;
+  pointer-events: none;
 }
 
 .toast {
+  pointer-events: auto;
+  cursor: pointer;
   background: var(--ink);
   color: #ffffff;
   font-size: 12.5px;
@@ -2054,7 +2071,7 @@ body {
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
@@ -2066,6 +2083,17 @@ body {
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1180px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .topbar-brand,
+  .topbar-meta {
+    min-width: 0;
+  }
+  .graph-status-pill {
+    max-width: 170px;
+  }
   .studio-grid {
     grid-template-columns: 280px 1fr;
     height: auto;
@@ -2077,6 +2105,9 @@ body {
   .panel-right {
     grid-column: 1 / -1;
     min-height: 440px;
+  }
+  .library-container {
+    padding: 14px;
   }
 }
 

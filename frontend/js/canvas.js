@@ -1343,6 +1343,17 @@
       this.render();
     }
 
+    clearEdgeSource() {
+      const hadSource = this.edgeSourceId !== null;
+      this.edgeSourceId = null;
+      if (hadSource) {
+        this.render();
+      }
+      if (this.callbacks.onEdgeSourceSelected) {
+        this.callbacks.onEdgeSourceSelected(null);
+      }
+    }
+
     applyLayout(layoutType) {
       if (!this.graph) return null;
       const positions = computeLayout(this.graph, layoutType);
@@ -1501,7 +1512,10 @@
         const nid = String(node.id);
         const isActive = activeNodes.has(nid) || activeNodes.has(String(node.label));
         const isVisited = visitedNodes.has(nid) || visitedNodes.has(String(node.label));
-        const isSelected = this.edgeSourceId === nid || this.selectedNodeId === nid;
+        const isSelected =
+          this.mode === "add-edge"
+            ? this.edgeSourceId === nid
+            : this.mode === "select" && this.selectedNodeId === nid;
 
         const classes = ["graph-node-group"];
         if (isActive) classes.push("node-active");
@@ -1558,13 +1572,11 @@
               if (this.callbacks.onEdgeSourceSelected) this.callbacks.onEdgeSourceSelected(nodeId);
             } else {
               const sourceId = this.edgeSourceId;
-              this.edgeSourceId = null;
-              this.render();
+              this.clearEdgeSource();
               if (this.callbacks.onAddEdge) this.callbacks.onAddEdge(sourceId, nodeId);
             }
           } else {
-            this.edgeSourceId = null;
-            this.render();
+            this.clearEdgeSource();
           }
           return;
         }

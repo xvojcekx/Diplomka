@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MENDELU Graph Studio — Teorie grafů (PEF)</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=2" />
 </head>
 <body>
   <!-- Top Navigation Bar (hidden on print) -->
@@ -525,6 +525,7 @@
             </div>
           </form>
 
+          <div id="matrix-note-box" class="is-hidden" style="margin-top:10px"></div>
           <div id="matrix-query-answer" class="matrix-answer-box is-hidden"></div>
           <div id="matrix-stats-strip" class="matrix-stats-strip is-hidden"></div>
           <div id="matrix-table-container" class="matrix-table-container">
@@ -632,10 +633,10 @@
               </button>
             </div>
 
-            <button type="button" id="btn-exam-print" class="btn btn-primary btn-sm">
+            <button type="button" id="btn-exam-print" class="btn btn-primary btn-sm" disabled>
               Vytisknout / PDF
             </button>
-            <button type="button" id="btn-exam-zip" class="btn btn-outline btn-sm" title="Stáhnout ZIP balíček (.tg, analýza, klíč JSON/CSV, matice CSV)">
+            <button type="button" id="btn-exam-zip" class="btn btn-outline btn-sm" disabled title="Stáhnout ZIP balíček (.tg, analýza, klíč JSON/CSV, matice CSV)">
               Stáhnout balíček (ZIP)
             </button>
           </div>
@@ -768,7 +769,7 @@
         <button type="button" id="btn-library-refresh" class="btn btn-ghost btn-sm">Obnovit</button>
       </div>
 
-      <div class="table-card">
+      <div class="table-card library-table-wrap">
         <table class="data-table">
           <thead>
             <tr>
