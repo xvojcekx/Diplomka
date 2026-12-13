@@ -377,10 +377,10 @@ def _analyze_bst(
     directed: bool,
 ) -> tuple[bool, str, Optional[str], dict[str, Optional[str]], dict[str, Optional[str]], str]:
     """Validate directed binary search tree and return (is_bst, message, root, left_map, right_map, key_mode)."""
-    if not directed:
-        return False, "Binární vyhledávací strom (BST) vyžaduje orientovaný graf.", None, {}, {}, "string"
     if not nodes:
         return False, "Graf neobsahuje žádné uzly.", None, {}, {}, "string"
+    if not directed and not (len(nodes) == 1 and len(edges) == 0):
+        return False, "Binární vyhledávací strom (BST) vyžaduje orientovaný graf.", None, {}, {}, "string"
 
     node_ids = [n.id for n in nodes]
     node_set = set(node_ids)
@@ -1064,19 +1064,27 @@ def _compute_matrix_stats(
     col_labels: list[str],
     matrix_type: str,
 ) -> dict[str, Any]:
-    """Compute comprehensive cell statistics for any matrix."""
+    """Compute comprehensive cell statistics for any matrix (numeric, symbolic, or rectangular)."""
     rows = len(matrix)
     cols = len(matrix[0]) if rows > 0 else len(col_labels)
+    is_square = rows == cols
+    is_symbolic = matrix_type in ("sign", "predecessor", "direct_predecessor")
     zeros = 0
     ones = 0
     nonzero = 0
     positive = 0
     negative = 0
+    plus_count = 0
+    minus_count = 0
+    defined_count = 0
+    empty_count = 0
+    unreachable_count = 0
 
     for r in range(rows):
         for c in range(cols):
             val = matrix[r][c]
             if val is None:
+                unreachable_count += 1
                 continue
             if isinstance(val, (int, float)) and not isinstance(val, bool):
                 if abs(val) < 1e-9:
@@ -1092,52 +1100,61 @@ def _compute_matrix_stats(
             elif isinstance(val, str):
                 if matrix_type == "sign":
                     if val == "+":
+                        plus_count += 1
                         positive += 1
                         nonzero += 1
                     elif val == "-":
+                        minus_count += 1
                         negative += 1
-                        zeros += 1
+                elif matrix_type in ("predecessor", "direct_predecessor"):
+                    if val == "-":
+                        empty_count += 1
+                    else:
+                        defined_count += 1
+                        nonzero += 1
                 elif val == "-":
-                    zeros += 1
+                    empty_count += 1
                 else:
                     nonzero += 1
 
-    diag_len = min(rows, cols)
-    diag_zeros = 0
-    diag_ones = 0
-    for i in range(diag_len):
-        val = matrix[i][i]
-        if isinstance(val, (int, float)) and not isinstance(val, bool):
-            if abs(val) < 1e-9:
-                diag_zeros += 1
-            elif abs(val - 1.0) < 1e-9:
-                diag_ones += 1
-        elif val == "-":
-            diag_zeros += 1
-        elif val == "+":
-            diag_ones += 1
+    diag_zeros: Optional[int] = None
+    diag_ones: Optional[int] = None
+    if is_square and not is_symbolic:
+        diag_zeros = 0
+        diag_ones = 0
+        for i in range(rows):
+            val = matrix[i][i]
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
+                if abs(val) < 1e-9:
+                    diag_zeros += 1
+                elif abs(val - 1.0) < 1e-9:
+                    diag_ones += 1
 
-    def _is_zero_like(v: Any) -> bool:
-        if v is None or v == "-":
-            return True
+    def _is_numeric_zero(v: Any) -> bool:
         if isinstance(v, (int, float)) and not isinstance(v, bool):
             return abs(v) < 1e-9
         return False
 
-    zero_rows = [
-        row_labels[r]
-        for r in range(rows)
-        if cols > 0 and all(_is_zero_like(matrix[r][c]) for c in range(cols))
-    ]
-    zero_cols = [
-        col_labels[c]
-        for c in range(cols)
-        if rows > 0 and all(_is_zero_like(matrix[r][c]) for r in range(rows))
-    ]
+    if is_symbolic:
+        zero_rows: list[str] = []
+        zero_cols: list[str] = []
+    else:
+        zero_rows = [
+            row_labels[r]
+            for r in range(rows)
+            if cols > 0 and all(_is_numeric_zero(matrix[r][c]) for c in range(cols))
+        ]
+        zero_cols = [
+            col_labels[c]
+            for c in range(cols)
+            if rows > 0 and all(_is_numeric_zero(matrix[r][c]) for r in range(rows))
+        ]
 
-    return {
+    stats: dict[str, Any] = {
         "rows": rows,
         "cols": cols,
+        "is_square": is_square,
+        "is_symbolic": is_symbolic,
         "zeros": zeros,
         "ones": ones,
         "nonzero": nonzero,
@@ -1148,6 +1165,15 @@ def _compute_matrix_stats(
         "zero_rows": zero_rows,
         "zero_cols": zero_cols,
     }
+    if matrix_type == "sign":
+        stats["plus_count"] = plus_count
+        stats["minus_count"] = minus_count
+    elif matrix_type in ("predecessor", "direct_predecessor"):
+        stats["defined_count"] = defined_count
+        stats["empty_count"] = empty_count
+    elif matrix_type in ("distance", "direct_distance"):
+        stats["unreachable_count"] = unreachable_count
+    return stats
 
 
 def compute_matrix(
@@ -2446,10 +2472,14 @@ def _solve_kruskal(
     is_spanning_tree = component_count == 1
     clean_total = _clean_num(total_weight)
 
+    def _cz_instr_hrana(cnt: int) -> str:
+        return "s 1 hranou" if cnt == 1 else f"se {cnt} hranami" if cnt in (2, 3, 4) else f"s {cnt} hranami"
+
     if is_spanning_tree:
-        summary = f"Nalezena minimální kostra grafu s {len(accepted)} hranami a celkovou váhou {clean_total}."
+        summary = f"Nalezena minimální kostra grafu {_cz_instr_hrana(len(accepted))} a celkovou váhou {clean_total}."
     else:
-        summary = f"Graf není souvislý ({component_count} komponenty) – nalezen minimální pokrývající les s {len(accepted)} hranami a celkovou váhou {clean_total}."
+        comp_lbl = "komponenty" if 2 <= component_count <= 4 else "komponent"
+        summary = f"Graf není souvislý ({component_count} {comp_lbl}) – nalezen minimální pokrývající les {_cz_instr_hrana(len(accepted))} a celkovou váhou {clean_total}."
 
     return {
         "algorithm": "kruskal",
@@ -2884,9 +2914,11 @@ def _solve_max_flow(
     )
 
     clean_max = _clean_num(max_flow_value)
+    path_cnt = len(augmenting_paths)
+    path_lbl = "zlepšující cesta" if path_cnt == 1 else "zlepšující cesty" if 2 <= path_cnt <= 4 else "zlepšujících cest"
     summary = (
         f"Maximální tok ze zdroje {source} do stoku {target} je {clean_max} "
-        f"({len(augmenting_paths)} zlepšujících cest; kapacita minimálního řezu = {_fmt_num(cut_capacity)})."
+        f"({path_cnt} {path_lbl}; kapacita minimálního řezu = {_fmt_num(cut_capacity)})."
     )
 
     return {
@@ -2993,7 +3025,11 @@ def _solve_bridges_articulations(
     if not rows:
         rows.append(["–", "–", "Graf neobsahuje žádné mosty ani artikulace."])
 
-    summary = f"Nalezeno {len(bridges)} mostů a {len(articulations)} artikulací."
+    b_cnt = len(bridges)
+    a_cnt = len(articulations)
+    b_lbl = "most" if b_cnt == 1 else "mosty" if 2 <= b_cnt <= 4 else "mostů"
+    a_lbl = "artikulace" if 1 <= a_cnt <= 4 else "artikulací"
+    summary = f"Nalezeno: {b_cnt} {b_lbl} a {a_cnt} {a_lbl}."
 
     return {
         "algorithm": "bridges_articulations",
@@ -3569,10 +3605,14 @@ def _solve_max_spanning_tree(
     is_spanning_tree = component_count == 1
     clean_total = _clean_num(total_weight)
 
+    def _cz_instr_hrana_max(cnt: int) -> str:
+        return "s 1 hranou" if cnt == 1 else f"se {cnt} hranami" if cnt in (2, 3, 4) else f"s {cnt} hranami"
+
     if is_spanning_tree:
-        summary = f"Nalezena maximální kostra grafu s {len(accepted)} hranami a celkovou váhou {clean_total}."
+        summary = f"Nalezena maximální kostra grafu {_cz_instr_hrana_max(len(accepted))} a celkovou váhou {clean_total}."
     else:
-        summary = f"Graf není souvislý ({component_count} komponenty) – nalezen maximální pokrývající les s {len(accepted)} hranami a celkovou váhou {clean_total}."
+        comp_lbl = "komponenty" if 2 <= component_count <= 4 else "komponent"
+        summary = f"Graf není souvislý ({component_count} {comp_lbl}) – nalezen maximální pokrývající les {_cz_instr_hrana_max(len(accepted))} a celkovou váhou {clean_total}."
 
     return {
         "algorithm": "max_spanning_tree",

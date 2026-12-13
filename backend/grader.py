@@ -236,6 +236,14 @@ def _grade_mst(
 
     optimal_weight = float(ref["result"]["total_weight"])
     is_connected_graph = bool(ref["result"]["is_spanning_tree"])
+    if not is_connected_graph:
+        return GradeResponse(
+            correct=False,
+            score=0.0,
+            feedback="Graf není souvislý – kostra grafu neexistuje (lze nalézt pouze minimální pokrývající les).",
+            manual_review=False,
+            details={"is_connected": False},
+        )
     expected_edge_count = len(ref["result"]["mst_edges"])
 
     matched_edges, nonexistent_pairs, parse_err = _parse_mst_answer(answer, nodes, edges, weighted)

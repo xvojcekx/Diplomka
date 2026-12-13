@@ -629,3 +629,57 @@ def test_perform_bst_operations_check_insert_delete_all_cases() -> None:
     assert ("70", "65") in edge_pairs
     assert ("70", "80") in edge_pairs
     assert compute_properties(del_two["nodes"], del_two["edges"], True, False)["is_bst"] is True
+
+
+def test_grader_mst_rejects_disconnected_graph() -> None:
+    """Grader v2 must reject a partial forest on a disconnected graph for MST."""
+    from backend.grader import grade_submission
+
+    nodes = [NodeModel(id="A", label="A"), NodeModel(id="B", label="B"), NodeModel(id="C", label="C")]
+    edges = [EdgeModel(id="h1", source="A", target="B", weight=2.0, label="h1")]
+    res = grade_submission(nodes, edges, directed=False, weighted=True, task_type="mst", answer="h1")
+    assert res.correct is False
+    assert res.score == 0.0
+    assert "souvislý" in res.feedback.lower()
+
+
+def test_bst_single_node_zero_edges_check_insert_and_delete() -> None:
+    """A 1-node 0-edge graph is a valid BST even with directed=False, and can be deleted down to 0 nodes."""
+    single = [NodeModel(id="93", label="93")]
+    chk = perform_bst_operation(single, [], directed=False, operation="check")
+    assert chk["is_bst"] is True
+    assert chk["root"] == "93"
+
+    ins = perform_bst_operation(single, [], directed=False, operation="insert", value="50")
+    assert ins["is_bst"] is True
+    assert ins["directed"] is True
+    assert len(ins["nodes"]) == 2 and len(ins["edges"]) == 1
+
+    dele = perform_bst_operation(single, [], directed=False, operation="delete", value="93")
+    assert len(dele["nodes"]) == 0
+    assert len(dele["edges"]) == 0
+    assert dele["root"] is None
+
+
+def test_matrix_stats_symbolic_rectangular_and_notes() -> None:
+    """Verify symbolic matrix stats, rectangular incidence diagonal, and directed Laplacian / negative-cycle notes."""
+    s10 = _load_sample("10.tg")
+    sign_res = compute_matrix(s10["nodes"], s10["edges"], s10["directed"], s10["weighted"], matrix_type="sign")
+    assert sign_res["stats"]["is_symbolic"] is True
+    assert sign_res["stats"]["zeros"] == 0
+    assert sign_res["stats"]["plus_count"] > 0
+    assert sign_res["stats"]["minus_count"] > 0
+
+    inc_res = compute_matrix(s10["nodes"], s10["edges"], s10["directed"], s10["weighted"], matrix_type="incidence")
+    assert inc_res["stats"]["is_square"] is False
+    assert inc_res["stats"]["diag_ones"] is None
+    assert inc_res["stats"]["diag_zeros"] is None
+
+    dist_res = compute_matrix(s10["nodes"], s10["edges"], s10["directed"], s10["weighted"], matrix_type="distance")
+    assert dist_res["note"] is not None
+    assert "záporný cyklus" in dist_res["note"].lower()
+    assert dist_res["stats"]["zero_rows"] == []
+
+    lap_res = compute_matrix(s10["nodes"], s10["edges"], s10["directed"], s10["weighted"], matrix_type="laplacian")
+    assert lap_res["note"] is not None
+    assert "neorientovan" in lap_res["note"].lower()
