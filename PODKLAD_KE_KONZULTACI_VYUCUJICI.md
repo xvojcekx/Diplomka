@@ -1,105 +1,98 @@
-# Podklad ke konzultaci diplomové práce — MENDELU Graph Studio (PEF)
+# Podklad ke konzultaci diplomové práce — MENDELU Graph Studio
 
 **Téma práce:** Webová aplikace na generování grafů pro potřeby výuky teorie grafů  
 **Autor:** Bc. Vojtěch Střílka (`xstrilka@mendelu.cz`)  
 **Vedoucí práce:** Ing. Pavel Haluza, Ph.D.  
-**Pracoviště:** Ústav informatiky, PEF MENDELU v Brně
+**Pracoviště:** Ústav informatiky, PEF MENDELU v Brně  
+**Zdrojový kód (ukázková větev):** `https://github.com/xvojcekx/Diplomka` (větev `antigravity-studio`)
 
 ---
 
-## 1. Smysl tohoto dokumentu
+## 1. Smysl konzultace a plnění Záměru diplomové práce
 
-Připravil jsem funkční, odlehčený prototyp webové aplikace **MENDELU Graph Studio** v modro-bílo-černé vizuální identitě **PEF MENDELU** pro podporu výuky předmětu *Teorie grafů*. Cílem tohoto podkladu je:
+Připravil jsem funkční beta verzi webové aplikace **MENDELU Graph Studio** v modro-bílo-černé identitě PEF MENDELU. Cílem této konzultace je představit aktuální stav, ověřit, jak aplikace zapadá do Vašeho reálného postupu při přípravě výuky, a **uzavřít finální rozsah funkcí** (případně skrýt to, co v praxi nevyužijete) před uživatelským testováním a sepsáním textu práce.
 
-1. **Ukázat, co aplikace aktuálně umí** — pokrývá kompletní agendu **Testu 1** (vlastnosti grafu, detail uzlu, extrémy, 10 matic, sledy) i **Testu 2** (14 algoritmů cest, koster, průchodů, sítí a operací nad BST).
-2. **Představit technické řešení**, které běží lokálně v Dockeru, 100 % offline a bez složitých závislostí tak, aby spolehlivě fungovalo i za několik let.
-3. **Vymezit přesný finální rozsah podle Vašich reálných potřeb**, abychom nestavěli zbytečný „moloch“, ale ergonomický a spolehlivý nástroj, který v každodenní výuce skutečně ušetří čas.
+### Plnění cílů ze schváleného Záměru DP
 
----
+| Cíl definovaný v Záměru DP | Aktuální stav | Konkrétní realizace v aplikaci |
+| :--- | :---: | :--- |
+| **1. Generování grafů dle vlastností** | **Splněno ✓** | Parametrický generátor (2–60 uzlů, dávky 1–50 sad, `seed`), garance: souvislý, DAG/strom, bipartitní, úplný, unikátní váhy, záporná hrana bez záporného cyklu, most, smyčky, multihrany + 7 šablon na 1 klik. |
+| **2. Automatický výpočet výsledků** | **Splněno ✓** | 10 základních vlastností dle definic předmětu, charakteristiky uzlů, 10 typů matic, sledy délky $k$, operace nad BST a 14 algoritmů včetně krokování a tabulek mezivýsledků. |
+| **3. Vizualizace a ruční rozmístění uzlů** | **Splněno ✓** | Interaktivní vektorové SVG plátno: přesun uzlů myší s uložením pozic, 5 automatických rozložení, přímá úprava uzlů/hran/vah na plátně a přehrávač kroků algoritmu. |
+| **4. Exporty (`.tg`, PNG, CSV) a Docker** | **Splněno ✓** | Obousměrný formát `.tg` (vč. 20 cvičných souborů `01.tg`–`20.tg`), export 3× PNG a SVG, tiskové A4 písemky se skupinami a klíčem, CSV/ZIP balíčky. Ověřený běh v Dockeru (`docker compose up`). |
 
-## 2. Co aplikace aktuálně umí (Ukázka 3 hlavních ploch)
-
-Celé rozhraní je sjednoceno do **tří přehledných pracovních ploch** (*Studio*, *Písemka A4*, *Knihovna & Export*) bez zbytečného překlikávání:
-
-### 2.1 Interaktivní Graph Studio — tvorba grafů, krokování 14 algoritmů a BST
-
-* **Tvorba a import grafů (levý panel):**
-  * **7 didaktických šablon na 1 klik:** *Dijkstra, Minimální kostra (Kruskal/Prim), Bellman–Ford se zápornou hranou, Topologické řazení (DAG), Maximální tok (Edmonds–Karp), Mosty a artikulace, Binární vyhledávací strom (BST)*.
-  * **Parametrický generátor:** volba počtu uzlů (až 60), hran, orientovanosti, vah, smyček, násobných hran, reprodukovatelného semínka (`seed`), štítku a **dávkového generování 1–50 grafů**. Navíc tlačítko **Prázdné plátno** pro ruční naklikání libovolného grafu z papíru.
-  * **Kompletní obousměrný formát `.tg`:** vestavěná knihovna **všech 20 oficiálních vzorových grafů `01.tg`–`20.tg`** ze cvičení PEF MENDELU + podpora zápisu **binárního stromu pomocí hvězdiček `u *;`** i **multigrafů se smyčkami a paralelními hranami**.
-* **Vektorové SVG plátno (střední panel):**
-  * Přesun uzlů myší, **5 automatických rozložení** (*Kruh, Síla, Vrstvy/DAG, Bipartitní, Strom*), přímé přidávání/mazání uzlů a hran, **dvojklik na váhu hrany pro okamžitou úpravu**, export do ostrého **3× PNG**, vektorového **SVG**, `.tg` i kompletní textové **Analýzy (`.txt`)**.
-  * **Přehrávač kroků algoritmu** (spodní lišta): krokování vpřed/vzad s barevným odlišením zkoumaných, přijatých a zamítnutých hran a českým popisem (vhodné i na projektor).
-* **14 algoritmů + BST operace (pravý panel — záložka *Algoritmy*):**
-  * *Cesty (Test 2):* Dijkstra, Bellman–Ford, Floyd–Warshall, Nejdelší cesta (DAG), Nejširší cesta (Bottleneck).
-  * *Kostry & Průchody (Test 2):* Kruskal, Jarník–Prim, Maximální kostra (MaxST), BFS, DFS.
-  * *Sítě & Struktura:* Topologické řazení (Kahn), Maximální tok & minimální řez (Edmonds–Karp), Mosty a artikulace, Bipartitnost.
-  * *Binární vyhledávací strom (BST):* ověření platnosti BST, **vložení uzlu (`Insert`)** a **smazání uzlu (`Delete`)** s okamžitým překreslením stromu.
-
-![Hlavní pracovní plocha Studio v designu PEF MENDELU](docs_assets/01_studio.png)
+> **Zdůvodněná architektonická úprava oproti Záměru DP (podklad pro kap. 3 a 5):**  
+> V Záměru DP byly jako zvažované varianty uvedeny šablony *Jinja2 + Bootstrap CDN* a kombinace knihoven *Matplotlib + Pyvis*. Během vývoje se ukázalo, že kombinace tří různých vykreslovacích nástrojů způsobuje nejednotný vzhled grafů mezi editorem, prezentací a tiskem a zbytečně zvětšuje kontejner. Finální verze proto využívá **čisté REST API (FastAPI) + 100% offline jednostránkové rozhraní s jediným vektorovým SVG enginem**. Výsledkem je plná funkčnost bez internetu, ostřejší vektorový tisk do PDF a malý Docker obraz (**258 MB**, pouze **4** runtime Python knihovny bez `Matplotlib`, `Pyvis`, `Pandas` a `NumPy`).
 
 ---
 
-### 2.2 Inspektor uzlu `X`, 10 vlastností MENDELU, extrémy a 10 matic (Test 1)
+## 2. Tři hlavní pracovní scénáře pro vyučujícího
 
-* **Inspektor uzlu `X` (záložka *Inspektor*):** kliknutím na libovolný uzel na plátně (nebo výběrem ze seznamu) se okamžitě zobrazí kompletní charakteristika: předchůdci $U^-(X)$, následníci $U^+(X)$, sousedé $U(X)$, vstupní/výstupní/incidentní hrany $H^-(X), H^+(X), H(X)$, stupně $d^-, d^+, d$, **nejtěžší a nejlehčí hrana uzlu `X`** a dosažitelné uzly.
-* **10 základních vlastností grafu podle definic PEF MENDELU:** ohodnocený, orientovaný, souvislost (*Silně / Slabě / Nesouvislý*), přesné rozlišení **Prostý** *(bez násobných hran)* vs. **Jednoduchý** *(bez smyček i násobných hran)*, rovinný, konečný, úplný, regulární (+ stupeň), bipartitní — doplněno o počet smyček, detekci záporných cyklů a přesný **počet koster (Kirchhoffova věta)**.
-* **Extrémy, rychlé filtry a sledy délky $k$:** globální maxima/minima stupňů a vah hran, vyhledání všech uzlů s přesným stupněm $k$ / hran s vahou $w$ a výpočet i výpis konkrétních **sledů délky $k$ z uzlu `Start` do `Cíl`**.
-* **Všech 10 matic s interaktivním vyhledáváním (záložka *Matice*):** přepínání po jedné matici (*binární $A$, ohodnocená $A_w$, mocnina $A^k$, znaménková, incidence vč. multihran a smyček, přímé délky $D^{(0)}$, přímí předchůdci $P^{(0)}$, vzdálenosti $D$, předchůdci $P$, Laplaceova $L$*) + **dotaz na konkrétní buňku `[Řádek, Sloupec]`**, vyhledávání hodnoty, filtr minimálního počtu sledů (funguje spolehlivě i pro 50uzlové grafy) a export všech matic do **ZIP archivu CSV pro Excel**.
-* **Validátor víceznačných odpovědí (záložka *Validátor & .tg*):** automaticky uzná i jinou platnou minimální kostru, jinou optimální nejkratší cestu nebo jiné platné topologické uspořádání.
+Celé rozhraní tvoří tři propojené plochy (*Studio*, *Písemka A4*, *Knihovna & Export*):
 
-![Inspektor uzlu E a 10 vlastností grafu podle MENDELU](docs_assets/02_inspektor.png)
+### Scénář 1: Příprava přednáškových snímků, živé krokování a úprava grafů (*Studio*)
+* Vyučující jedním klikem zvolí šablonu, vygeneruje graf podle parametrů, načte existující `.tg` soubor (nebo graf ručně nakliká na *Prázdném plátně*).
+* Uzly rozmístí myší bez křížení hran, dvojklikem případně upraví váhy a jedním klikem stáhne čistý obrázek **PNG (3× rozlišení)** nebo **SVG** do prezentace.
+* Spodní přehrávač umožňuje **krokovat algoritmus vpřed i vzad** s barevným zvýrazněním zkoumaných, přijatých a zamítnutých hran a českým výkladem každého kroku.
+* Pokryté okruhy algoritmů:
+  * *Optimalizace cest a průchody:* Dijkstra, Bellman–Ford, Floyd–Warshall, Nejdelší cesta v DAG, Nejširší cesta (Bottleneck), BFS, DFS.
+  * *Kostry a stromy:* Kruskal, Jarník–Prim, Maximální kostra (MaxST), počet koster (Kirchhoff), kontrola a operace **BST (`Insert`, `Delete`)**.
+  * *Sítě a struktura:* Maximální tok a minimální řez (Edmonds–Karp), Topologické řazení (Kahn), Mosty a artikulace, Bipartitnost.
 
----
-
-### 2.3 Písemka (A4 / PDF), Skupiny (`A, B, C…`) a spárované exportní balíčky
-
-* **Konfigurace grafu přímo v Písemce:** v horní liště lze přímo nastavit počet uzlů, hran, orientovanost, ohodnocení, acykličnost, unikátní váhy či záporné hrany a jedním klikem vygenerovat graf pro **Test 1 (vlastnosti, uzel `X` a zvolená matice)** i pro všech **14 algoritmů Testu 2**.
-* **Skupiny místo Jména / UČO / Data:** arch A4 je očištěn od zbytečných vyplňovacích řádků; hlavička nese název testu, výrazný štítek **`SKUPINA A`** (tlačítkem **Další skupina →** vznikne obratem stejně obtížná *Skupina B, C…*) a `Seed` pro zpětnou kontrolu.
-* **Spárované názvy souborů a balíček skupiny:**
-  * Při tisku / uložení do PDF se automaticky předvyplní název souboru `<Test>_Skupina_<X>_ZADANI` nebo `<Test>_Skupina_<X>_KLIC` (ovládací lišty se při tisku skryjí).
-  * Tlačítko **Stáhnout balíček (ZIP)** stáhne přehledně spárovaný archiv `<Test>_Skupina_<X>_komplet.zip` obsahující `.tg` soubor, kompletní `_analyza.txt`, `_KLIC_vysledky.json`, `_KLIC_tabulka.csv` i CSV matice.
-* **Knihovna & Export:** všechny skupiny a grafy se ukládají do lokální databáze se štítky (např. `Test1 — Skupina A`) pro pozdější návrat, filtrování a hromadný export (`.tg` ZIP, UIS CSV, JSON).
-
-![Tiskový pracovní list písemky A4 se Skupinou A a parametry generování](docs_assets/03_pisemka_a4.png)
+![Pracovní plocha Studio — krokování Dijkstrova algoritmu nad souborem 01.tg](docs_assets/01_studio.png)
 
 ---
 
-## 3. Jak je aplikace technicky postavena (odlehčená a dlouhodobě udržitelná)
+### Scénář 2: Rychlá kontrola vlastností grafu, detailu uzlu a matic (*Inspektor & Matice*)
+* Kliknutím na libovolný uzel na plátně se v záložce **Inspektor** zobrazí kompletní správné řešení pro daný uzel: předchůdci $U^-$, následníci $U^+$, sousedé $U$, incidentní hrany $H^-, H^+, H$, stupně $d^-, d^+, d$, nejtěžší/nejlehčí incidentní hrana i dosažitelné uzly.
+* Pod kartou uzlu se automaticky vyhodnocuje **10 základních vlastností** přesně dle definic předmětu (včetně rozlišení *Prostý* bez násobných hran vs. *Jednoduchý* bez smyček i násobných hran, *Silně / Slabě souvislý*, detekce smyček a záporných cyklů) + globální extrémy a počty sledů délky $k$.
+* Záložka **Matice** zobrazuje po jedné všech **10 maticových reprezentací** ($A$, $A_w$, mocnina $A^k$, znaménková, **incidence** včetně multigrafů a smyček, $D^{(0)}, P^{(0)}$, Floyd–Warshall $D$ a $P$, Laplaceova $L$) včetně dotazu na buňku `[Řádek, Sloupec]`, vyhledání hodnoty (použitelné i pro 50uzlové grafy) a exportu všech matic do CSV.
 
-| Vrstva | Zvolené řešení | Praktický přínos pro vyučujícího |
-| :--- | :--- | :--- |
-| **Provoz a nasazení** | **Docker Desktop** (`docker compose up`) nebo lokální Python | Běží přímo na počítači učitele (`localhost:8000`). Nevyžaduje veřejný server, účty ani zásah do UIS. |
-| **100% Offline chod** | Vlastní lehká webová SPA bez externích CDN a bez JS buildu | Funguje spolehlivě bez internetu (v učebně i po letech bez aktualizací). |
-| **Backend a výpočty** | **Python + FastAPI + NetworkX + Pydantic** (pouze **4** runtime knihovny) | Bez těžkých knihoven (`Matplotlib`, `Pyvis`, `Pandas`, `NumPy`). Rychlý start a malý Docker obraz. |
-| **Vizualizace a tisk** | **Jednotný vektorový SVG engine** přímo v prohlížeči | Rozložení uzlů upravené myší se 1:1 propíše do 3× PNG pro slajdy i do vektorového PDF písemky. |
-| **Ukládání a kvalita** | Vestavěná databáze **SQLite (WAL)** + **111 automatizovaných testů (`pytest`)** | Data v jediném souboru `studio.db`; testy ověřují všech 22 `.tg` souborů, matice, BST, algoritmy i exporty. |
+![Záložka Inspektor — detail vybraného uzlu E a 10 vlastností grafu](docs_assets/02_inspektor.png)
 
 ---
 
-## 4. Otázky k vymezení finálního rozsahu (proti zbytečnému „molochu“)
+### Scénář 3: Tisková písemka A4 se Skupinami (`A, B, C…`), autorským klíčem a exportem pro UIS
+* Přímo v horní liště **Písemky (A4)** lze nastavit parametry grafu (počet uzlů, hran, orientovanost, ohodnocení, acykličnost, unikátní či záporné váhy), název písemky a označení **Skupiny (`A, B, C…`)**.
+* Tlačítkem **Další skupina →** vznikne obratem stejně obtížná další varianta. Přepínačem lze volit mezi **Zadáním pro studenta** (s prázdnou návodnou tabulkou) a **Autorským řešením (Klíčem)** s vyplněnými mezivýsledky.
+* Při tisku do PDF se ovládací lišty skryjí a automaticky se předvyplní spárovaný název souboru (`Písemka_1_Skupina_A_ZADANI` / `_KLIC`). Tlačítko **Stáhnout balíček (ZIP)** vyexportuje pohromadě `.tg` předpis, protokol `_analyza.txt`, klíč v CSV/JSON i matice.
 
-Aplikace nyní pokrývá kompletní okruh **Testu 1** i **Testu 2**. Aby byla výsledná verze co nejčistší a neobsahovala funkce, které ve výuce nevyužijete, prosím o krátkou zpětnou vazbu k těmto bodům:
-
-### A. Rozsah úloh a algoritmů (co případně doplnit vs. vypustit)
-* [ ] Stávajících **14 algoritmů + BST + Inspektor Test 1 + 10 matic** plně pokrývá potřeby předmětu.
-* [ ] Z chybějících pokročilejších úloh by se v předmětu ještě reálně hodilo doplnit: *(např. Metoda kritické cesty CPM, Borůvkův algoritmus, Eulerovský tah / čínský pošťák, trasa s povinnou mezizastávkou?)*
-* [ ] Některou ze stávajících funkcí v praxi nevyužijete a doporučujete ji pro větší přehlednost skrýt/vypustit *(napište prosím kterou)*.
-
-### B. Značení uzlů a podpora `.tg` / UIS importu
-* [ ] Vyhovuje čisté značení uzlů **`A, B, C…`** (shodné se soubory `01.tg`–`20.tg`), nebo preferujete duální značení **`A (0), B (1)…`**?
-* [ ] Používáte v UIS MENDELU konkrétní šablonu/formát pro hromadný import otázek (CSV/XML/ZIP), kterému bychom měli náš export na míru přizpůsobit?
-
-### C. Priorita dalšího doladění ergonomie
-* [ ] **Dávkový tisk více skupin najednou** (vygenerování Skupin A–D + společný klíč do jednoho vícestránkového PDF jedním kliknutím).
-* [ ] **Export obrázku konkrétního kroku algoritmu** (PNG/SVG včetně barevně zvýrazněných hran přímo do přednáškových prezentací) + celoobrazovkový režim na projektor s ovládáním šipkami.
-* [ ] **Kontrola čitelnosti a jednoznačnosti** (automatické počítání křížení hran + upozornění, zda má úloha právě jedno optimální řešení).
-* [ ] **Záložka Validátor (Grader):** využijete ji při ručním opravování písemek s více správnými řešeními, nebo ji v rozhraní nepotřebujete?
+![Tiskový pracovní list písemky A4 — synchronizované parametry, Skupina A a Autorské řešení](docs_assets/03_pisemka_a4.png)
 
 ---
 
-## 5. Otevřené otázky — Vaše představa ideálního nástroje
+## 3. Technické shrnutí a jak aplikaci spustit
 
-1. **Kde dnes ztrácíte nejvíce času?** Který krok při přípravě nové písemky, skupin A/B nebo cvičení je pro Vás dnes nejpracnější?
-2. **Ideální rozměry a náročnost grafů:** Jaké rozsahy počtu uzlů a hran (a jaké kombinace vlastností) jsou nejtypičtější pro papírové písemky vs. elektronické testy v UIS?
-3. **Celkový dojem a ergonomie:** Působí rozhraní a struktura 4 záložek v pravém panelu přehledně? Co byste změnil, abyste nástroj v dalších semestrech skutečně rád používal?
+* **Ověřené spuštění v Dockeru (1 příkaz):** v adresáři `ANTIGRAVITY/` stačí spustit `docker compose up --build` a otevřít `http://localhost:8000` (opakované spuštění `docker compose up` funguje plně **offline bez internetu**).
+* **Spolehlivost a přenositelnost:** 4 runtime Python knihovny (`FastAPI`, `Uvicorn`, `NetworkX`, `Pydantic`), lokální databáze v jediném souboru `data/studio.db` (SQLite) a **111 automatizovaných testů (`pytest`)** ověřujících všech 20 cvičných souborů `01.tg`–`20.tg`, binární stromy `u *;`, multigrafy, matice i algoritmy.
+
+---
+
+## 4. Otázky ke konzultaci s vedoucím práce
+
+Aby výsledná aplikace i text diplomové práce přesně odpovídaly Vašim představám, zajímá mě především Váš pohled na následující body:
+
+### Část A — Otevřené otázky k Vašemu pracovnímu postupu (nejdůležitější)
+1. **Kde dnes ušetříme nejvíce práce?** Jak aktuálně probíhá Vaše příprava nové sady úloh na cvičení, písemku nebo do UIS a která část je pro Vás nejpracnější?
+2. **Napojení na UIS MENDELU:** Používáte při vkládání úloh do UIS kromě samotných `.tg` souborů a PNG obrázků nějaký konkrétní hromadný importní formát (strukturu CSV/XML/ZIP), kterému bychom měli export přesně přizpůsobit?
+3. **Typické parametry úloh:** Jaké velikosti grafů (rozsah uzlů a hran) a jaké kombinace vlastností jsou v předmětu nejčastější u papírových písemek oproti elektronickým úlohám v UIS?
+
+### Část B — Rychlá rozhodnutí k finálnímu rozsahu (zaškrtněte prosím preferovanou variantu)
+
+**1. Rozsah algoritmů a úloh v aplikaci:**
+* [ ] Stávající rozsah (vlastnosti, uzel `X`, 10 matic, BST a 14 algoritmů) je vyhovující — nic dalšího nepřidávat.
+* [ ] Pro větší jednoduchost doporučuji některé pokročilejší funkce skrýt: `........................................`
+* [ ] Do finální verze by se v předmětu ještě reálně hodilo doplnit *(např. CPM – metoda kritické cesty, Borůvkův algoritmus, Eulerovský tah / čínský pošťák)*: `........................................`
+
+**2. Značení uzlů na obrázcích a v tabulkách:**
+* [ ] Ponechat čisté značení **`A, B, C…`** (shodné se soubory `01.tg`–`20.tg`).
+* [ ] Přepnout na duální značení **`A (0), B (1)…`**, případně čistě číselné **`1, 2, 3…`**.
+
+**3. Záložka „Validátor“** *(slouží k rychlé kontrole, zda studentem odevzdaná jiná kostra / cesta s optimální vahou je skutečně platným řešením bez cyklů)*:
+* [ ] **Ponechat** v rozhraní (hodí se při ručním opravování písemek s víceznačným řešením).
+* [ ] **Skrýt** (opravuji výhradně podle klíče nebo automaticky v UIS).
+
+**4. Co má největší smysl doladit v poslední fázi před odevzdáním (lze vybrat více):**
+* [ ] **Hromadný tisk více skupin najednou** (vygenerování Skupin A–D + klíčů do jednoho vícestránkového PDF na 1 klik).
+* [ ] **Export obrázku konkrétního kroku algoritmu** (PNG/SVG včetně barevně zvýrazněných hran přímo do slajdů) + celoobrazovkový režim na projektor s ovládáním šipkami.
+* [ ] **Kontrola čitelnosti a jednoznačnosti** (počítadlo křížení hran + indikátor, zda má úloha právě jedno optimální řešení).
