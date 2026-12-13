@@ -18,7 +18,7 @@ Připravil jsem funkční beta verzi webové aplikace **MENDELU Graph Studio** v
 | **1. Generování grafů dle vlastností** | **Splněno ✓** | Parametrický generátor (2–60 uzlů, dávky 1–50 sad, `seed`), garance: souvislý, DAG/strom, bipartitní, úplný, unikátní váhy, záporná hrana bez záporného cyklu, most, smyčky, multihrany + 7 šablon na 1 klik. |
 | **2. Automatický výpočet výsledků** | **Splněno ✓** | 10 základních vlastností dle definic předmětu, charakteristiky uzlů, 10 typů matic, sledy délky $k$, operace nad BST a 14 algoritmů včetně krokování a tabulek mezivýsledků. |
 | **3. Vizualizace a ruční rozmístění uzlů** | **Splněno ✓** | Interaktivní vektorové SVG plátno: přesun uzlů myší s uložením pozic, 5 automatických rozložení, přímá úprava uzlů/hran/vah na plátně a přehrávač kroků algoritmu. |
-| **4. Exporty (`.tg`, PNG, CSV) a Docker** | **Splněno ✓** | Obousměrný formát `.tg` (vč. 20 cvičných souborů `01.tg`–`20.tg`), export 3× PNG a SVG, tiskové A4 písemky se skupinami a klíčem, CSV/ZIP balíčky. Ověřený běh v Dockeru (`docker compose up`). |
+| **4. Exporty (`.tg`, PNG, CSV) a Docker** | **Splněno ✓** | Obousměrný formát `.tg` (vč. 20 souborů `01.tg`–`20.tg` poskytnutých v předmětu Teorie grafů pro přípravu kódů), export 3× PNG a SVG, tiskové A4 písemky se skupinami a klíčem, CSV/ZIP balíčky. Ověřený běh v Dockeru (`docker compose up`). |
 
 > **Zdůvodněná architektonická úprava oproti Záměru DP (podklad pro kap. 3 a 5):**  
 > V Záměru DP byly jako zvažované varianty uvedeny šablony *Jinja2 + Bootstrap CDN* a kombinace knihoven *Matplotlib + Pyvis*. Během vývoje se ukázalo, že kombinace tří různých vykreslovacích nástrojů způsobuje nejednotný vzhled grafů mezi editorem, prezentací a tiskem a zbytečně zvětšuje kontejner. Finální verze proto využívá **čisté REST API (FastAPI) + 100% offline jednostránkové rozhraní s jediným vektorovým SVG enginem**. Výsledkem je plná funkčnost bez internetu, ostřejší vektorový tisk do PDF a malý Docker obraz (**258 MB**, pouze **4** runtime Python knihovny bez `Matplotlib`, `Pyvis`, `Pandas` a `NumPy`).
@@ -63,7 +63,7 @@ Celé rozhraní tvoří tři propojené plochy (*Studio*, *Písemka A4*, *Knihov
 ## 3. Technické shrnutí a jak aplikaci spustit
 
 * **Ověřené spuštění v Dockeru (1 příkaz):** v adresáři aplikace stačí spustit `docker compose up --build` a otevřít `http://localhost:8000` (opakované spuštění `docker compose up` funguje plně **offline bez internetu**).
-* **Spolehlivost a přenositelnost:** 4 runtime Python knihovny (`FastAPI`, `Uvicorn`, `NetworkX`, `Pydantic`), lokální databáze v jediném souboru `data/studio.db` (SQLite) a **114 automatizovaných testů (`pytest`)** ověřujících všech 20 cvičných souborů `01.tg`–`20.tg`, binární stromy `u *;`, multigrafy, matice i algoritmy.
+* **Spolehlivost a přenositelnost:** 4 runtime Python knihovny (`FastAPI`, `Uvicorn`, `NetworkX`, `Pydantic`), lokální databáze v jediném souboru `data/studio.db` (SQLite) a **114 automatizovaných testů (`pytest`)** ověřujících mimo jiné všech 20 souborů `01.tg`–`20.tg` (poskytnutých v předmětu Teorie grafů pro přípravu kódů), binární stromy `u *;`, multigrafy, matice i algoritmy.
 
 ---
 
