@@ -192,7 +192,7 @@
             <div class="form-row-2">
               <label class="field">
                 <span>Název</span>
-                <input type="text" id="import-tg-title" value="Importovaný graf (.tg)" maxlength="120" />
+                <input type="text" id="import-tg-title" value="Vlastní graf" maxlength="120" />
               </label>
               <label class="field">
                 <span>Štítek</span>
@@ -324,14 +324,14 @@
             <label class="field">
               <span>Algoritmus</span>
               <select id="algo-select" class="select-input">
-                <optgroup label="Cesty (Test 2)">
+                <optgroup label="Cesty">
                   <option value="dijkstra">Dijkstrův algoritmus (nejkratší cesta)</option>
                   <option value="bellman_ford">Bellman-Fordův algoritmus (záporné váhy)</option>
                   <option value="floyd_warshall">Floyd-Warshall (všechny páry)</option>
                   <option value="longest_path_dag">Nejdelší cesta v DAG (kritická)</option>
                   <option value="widest_path">Nejširší cesta (max. úzké hrdlo)</option>
                 </optgroup>
-                <optgroup label="Kostry &amp; Průchody (Test 2)">
+                <optgroup label="Kostry a průchody">
                   <option value="kruskal">Kruskalův algoritmus (min. kostra)</option>
                   <option value="prim">Primův / Jarníkův algoritmus (kostra)</option>
                   <option value="max_spanning_tree">Maximální kostra grafu (MaxST)</option>
@@ -409,7 +409,7 @@
 
           <!-- Collapsible Extremes & Quick Queries (Test 1) -->
           <details id="extremes-card" class="collapsible-card">
-            <summary>Extrémy &amp; Rychlé dotazy (Test 1)</summary>
+            <summary>Extrémy a rychlé dotazy</summary>
             <div class="collapsible-body form-stack">
               <div id="global-extremes-box">
                 <p class="muted-text">Načtěte graf pro výpočet extrémů.</p>
@@ -601,7 +601,7 @@
           <div class="exam-control-group">
             <label class="inline-field">
               <span>Název testu:</span>
-              <input type="text" id="exam-name-input" class="text-input input-exam-name" value="Test1" maxlength="80" />
+              <input type="text" id="exam-name-input" class="text-input input-exam-name" value="Písemka 1" maxlength="80" />
             </label>
             <label class="inline-field">
               <span>Skupina:</span>
@@ -647,17 +647,17 @@
             <label class="inline-field">
               <span>Úloha:</span>
               <select id="exam-algo-select" class="select-input">
-                <optgroup label="Test 1 — Základní analýza">
-                  <option value="test1_analysis">Test 1 — Vlastnosti, uzel X &amp; matice</option>
+                <optgroup label="Analýza grafu">
+                  <option value="test1_analysis">Vlastnosti grafu, uzel X a matice</option>
                 </optgroup>
-                <optgroup label="Cesty (Test 2)">
+                <optgroup label="Cesty">
                   <option value="dijkstra">Dijkstrův algoritmus</option>
                   <option value="bellman_ford">Bellman-Fordův algoritmus</option>
                   <option value="floyd_warshall">Floyd-Warshall</option>
                   <option value="longest_path_dag">Nejdelší cesta v DAG</option>
                   <option value="widest_path">Nejširší cesta</option>
                 </optgroup>
-                <optgroup label="Kostry &amp; Průchody (Test 2)">
+                <optgroup label="Kostry a průchody">
                   <option value="kruskal">Kruskalův algoritmus (MST)</option>
                   <option value="prim">Primův algoritmus (MST)</option>
                   <option value="max_spanning_tree">Maximální kostra (MaxST)</option>

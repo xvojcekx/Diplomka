@@ -8,7 +8,7 @@
 
   const ALGO_META = {
     test1_analysis: {
-      title: "Test 1 — Vlastnosti grafu, analýza uzlu a matice",
+      title: "Vlastnosti grafu, analýza uzlu a matice",
       needsSource: false,
       needsTarget: false,
       isTest1: true,
@@ -242,7 +242,7 @@
       this.focusNode = null;
       this.matrixType = "incidence";
       this.matrixPower = 3;
-      this.examName = "Test1";
+      this.examName = "Písemka 1";
       this.group = "A";
       this.graph = null;
       this.solveData = null;
@@ -271,7 +271,7 @@
       this.focusNode = focusNode || null;
       this.matrixType = matrixType || this.matrixType || "incidence";
       this.matrixPower = Number(matrixPower) || 3;
-      this.examName = (examName || "Test1").trim();
+      this.examName = (examName || "Písemka 1").trim();
       this.group = (group || "A").trim().toUpperCase();
       this.mode = mode || this.mode;
 
@@ -316,11 +316,18 @@
         finalStep = algoOut.finalStep;
       }
 
+      const normA = this.examName.toLowerCase().replace(/[\s\-_]+/g, "");
+      const normB = meta.title.toLowerCase().replace(/[\s\-_]+/g, "");
+      const composedTitle =
+        !normA || normB.startsWith(normA)
+          ? meta.title
+          : `${this.examName} — ${meta.title}`;
+
       this.sheet.innerHTML = `
         <header class="exam-header">
           <div class="exam-header-left">
             <div class="exam-institution">PEF MENDELU — TEORIE GRAFŮ</div>
-            <h1 class="exam-title">${escapeHTML(this.examName)} — ${escapeHTML(meta.title)}</h1>
+            <h1 class="exam-title">${escapeHTML(composedTitle)}</h1>
           </div>
           <div class="exam-meta-right">
             <div class="exam-header-badges">

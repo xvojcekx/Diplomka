@@ -253,6 +253,7 @@
     canvas.setSelectedNode(state.selectedNodeId);
 
     populateNodeSelectors();
+    syncExamParamsFromGraph(graph);
     renderInspectorTab(graph);
     syncMatrixAxisSelectors();
     $("#tg-code-preview").innerHTML = `<code>${escapeHTML(graph.tg_source || "// Prázdný zdrojový kód .tg")}</code>`;
@@ -1600,6 +1601,37 @@
   /* =========================================================================
      View 2: Písemka (A4) — 2-Row Controls, Group Rotation, Print & ZIP Package
      ========================================================================= */
+  function syncExamParamsFromGraph(graph) {
+    if (!graph || !Array.isArray(graph.nodes) || graph.nodes.length === 0) return;
+    const edges = Array.isArray(graph.edges) ? graph.edges : [];
+    const props = graph.properties || {};
+
+    const nodesInput = $("#exam-nodes");
+    const edgesInput = $("#exam-edges");
+    const dirCheck = $("#exam-directed");
+    const weightCheck = $("#exam-weighted");
+    const acyclicCheck = $("#exam-acyclic");
+    const uniqueCheck = $("#exam-unique-weights");
+    const negCheck = $("#exam-negative");
+
+    if (nodesInput) nodesInput.value = String(Math.max(2, Math.min(60, graph.nodes.length)));
+    if (edgesInput) edgesInput.value = String(edges.length);
+    if (dirCheck) dirCheck.checked = Boolean(graph.directed);
+    if (weightCheck) weightCheck.checked = Boolean(graph.weighted);
+    if (acyclicCheck) acyclicCheck.checked = Boolean(props.is_acyclic);
+
+    const numericWeights = edges
+      .map((e) => (e.weight !== null && e.weight !== undefined ? Number(e.weight) : NaN))
+      .filter((w) => !Number.isNaN(w));
+    if (negCheck) negCheck.checked = numericWeights.some((w) => w < 0);
+    if (uniqueCheck) {
+      uniqueCheck.checked =
+        Boolean(graph.weighted) &&
+        numericWeights.length > 1 &&
+        new Set(numericWeights).size === numericWeights.length;
+    }
+  }
+
   function syncExamSelectors() {
     const task = $("#exam-algo-select").value;
     const isTest1 = task === "test1_analysis";
@@ -1625,7 +1657,7 @@
       focusNode: $("#exam-focus-node-select").value || null,
       matrixType: $("#exam-matrix-select").value || "incidence",
       matrixPower: Number($("#exam-matrix-power").value) || 3,
-      examName: $("#exam-name-input").value.trim() || "Test1",
+      examName: $("#exam-name-input").value.trim() || "Písemka 1",
       group: $("#exam-group-input").value.trim() || "A",
       mode: state.examMode,
     });
@@ -1637,7 +1669,7 @@
       $("#exam-group-input").value = nextG;
     }
 
-    const examName = $("#exam-name-input").value.trim() || "Test1";
+    const examName = $("#exam-name-input").value.trim() || "Písemka 1";
     const group = ($("#exam-group-input").value.trim() || "A").toUpperCase();
     const task = $("#exam-algo-select").value;
 
