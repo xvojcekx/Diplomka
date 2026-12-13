@@ -51,7 +51,7 @@ Celé rozhraní tvoří tři propojené plochy (*Studio*, *Písemka A4*, *Knihov
 
 ---
 
-### Scénář 3: Tisková písemka A4 se Skupinami (`A, B, C…`), autorským klíčem a exportem pro UIS
+### Scénář 3: Tisková písemka A4 se Skupinami (`A, B, C…`), klíčem a archivním balíčkem
 * Přímo v horní liště **Písemky (A4)** lze nastavit parametry grafu (počet uzlů, hran, orientovanost, ohodnocení, acykličnost, unikátní či záporné váhy), název písemky a označení **Skupiny (`A, B, C…`)**.
 * Tlačítkem **Další skupina →** vznikne obratem stejně obtížná další varianta. Přepínačem lze volit mezi **Zadáním pro studenta** (s prázdnou návodnou tabulkou) a **Autorským řešením (Klíčem)** s vyplněnými mezivýsledky.
 * Při tisku do PDF se ovládací lišty skryjí a automaticky se předvyplní spárovaný název souboru (`Pisemka_1_Skupina_A_ZADANI` / `_KLIC`). Tlačítko **Stáhnout balíček (ZIP)** vyexportuje pohromadě `.tg` předpis, protokol `_analyza.txt`, klíč v CSV/JSON i matice.
@@ -73,7 +73,7 @@ Aby výsledná aplikace i text diplomové práce přesně odpovídaly Vašim př
 
 ### Část A — Otevřené otázky k Vašemu pracovnímu postupu (nejdůležitější)
 1. **Kde dnes ušetříme nejvíce práce?** Jak aktuálně probíhá Vaše příprava nové sady úloh na cvičení, písemku nebo do UIS a která část je pro Vás nejpracnější?
-2. **Napojení na UIS MENDELU:** Používáte při vkládání úloh do UIS kromě samotných `.tg` souborů a PNG obrázků nějaký konkrétní hromadný importní formát (strukturu CSV/XML/ZIP), kterému bychom měli export přesně přizpůsobit?
+2. **Případný budoucí export pro UIS:** Stačí Vám samostatné soubory (`.tg`, PNG, PDF písemky, CSV pro Excel), nebo by pro Vás mělo smysl export výhledově přizpůsobit nějakému konkrétnímu formátu pro UIS MENDELU?
 3. **Typické parametry úloh:** Jaké velikosti grafů (rozsah uzlů a hran) a jaké kombinace vlastností jsou v předmětu nejčastější u papírových písemek oproti elektronickým úlohám v UIS?
 
 ### Část B — Rychlá rozhodnutí k finálnímu rozsahu (zaškrtněte prosím preferovanou variantu)
