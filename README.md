@@ -1,30 +1,26 @@
 # MENDELU Graph Studio
 
-Webová aplikace pro generování, vizualizaci, krokové řešení a automatické hodnocení úloh z předmětu **Teorie grafů** (PEF MENDELU). Aplikace podporuje oficiální formát `.tg`, deterministické generování zadání pomocí `seed`, interaktivní editor grafu na SVG plátně, 8 výukových algoritmů a hodnotič studentských odpovědí (Grader v2) respektující nejednoznačnost optimálních řešení.
+Webová aplikace pro generování, interaktivní vizualizaci, krokování algoritmů, maticovou analýzu a přípravu tiskových písemek z předmětu **Teorie grafů** (PEF MENDELU v Brně).
+
+Aplikace plně podporuje obousměrný formát `.tg` (včetně 20 oficiálních vzorových grafů ze cvičení, binárních stromů `u *;` a multigrafů se smyčkami), deterministické generování zadání pomocí `seed`, živou editaci grafu na vektorovém SVG plátně, **14 algoritmů** s krokováním, **Inspektor uzlu a 10 typů matic**, operace nad **BST**, tiskové A4 písemky se **Skupinami (`A, B, C…`)** a validátor víceznačných odpovědí (Grader v2).
 
 ---
 
 ## Rychlé spuštění přes Docker (doporučeno)
 
 ### 1. První spuštění (sestavení obrazu)
-V adresáři aplikace spusťte:
-
 ```bash
 docker compose up --build
 ```
-
 Po spuštění otevřete v prohlížeči:
-- **Aplikace:** [http://localhost:8000](http://localhost:8000)
-- **Swagger / OpenAPI dokumentace:** [http://localhost:8000/docs](http://localhost:8000/docs)
+- **Aplikace:** http://localhost:8000
+- **OpenAPI dokumentace:** http://localhost:8000/docs
 
-### 2. Offline / opakované spuštění (bez přístupu k internetu)
-Jakmile byl obraz jednou sestaven, lze aplikaci kdykoli spustit bez stahování závislostí:
-
+### 2. Opakované / offline spuštění (bez přístupu k internetu)
 ```bash
 docker compose up
 ```
-
-Pro spuštění na pozadí přidejte `-d` (`docker compose up -d`), pro zastavení `docker compose down`. Databáze grafů se ukládá do lokálního adresáře `./data/studio.db` a zůstává zachována i po restartu kontejneru.
+Pro běh na pozadí přidejte `-d` (`docker compose up -d`), pro zastavení `docker compose down`. Lokální SQLite databáze se ukládá do `./data/studio.db`.
 
 ---
 
@@ -39,56 +35,46 @@ pip install -r requirements.txt
 uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Poté otevřete [http://127.0.0.1:8000](http://127.0.0.1:8000).
-
 ---
 
-## Spuštění automatických testů
+## Spuštění automatizovaných testů (111 testů)
 
 ```bash
+pip install -r requirements-dev.txt
 pytest -v
 ```
-
-Testy automaticky používají dočasnou SQLite databázi (`GRAPH_STUDIO_DB`), takže nijak neovlivňují produkční data v `./data/studio.db`.
+Testy automaticky používají izolovanou dočasnou SQLite databázi (`GRAPH_STUDIO_DB`), takže nijak neovlivňují data v `./data/studio.db`.
 
 ---
 
-## Přehled architektury
+## Architektura a struktura projektu
 
-Aplikace využívá lehký a snadno udržitelný technologický stack (**FastAPI + NetworkX + SQLite + Vanilla JS/SVG**, bez těžkých knihoven typu matplotlib/pandas/numpy):
+Runtime aplikace vyžaduje pouze **4 Python knihovny** (`fastapi`, `uvicorn`, `networkx`, `pydantic`) — bez těžkých závislostí typu `matplotlib`, `pyvis`, `pandas` nebo `numpy`.
 
 ```text
 .
 ├── backend/
-│   ├── main.py          # REST API (FastAPI) a servírování frontendu
+│   ├── main.py          # REST API (FastAPI) a servírování SPA frontendu
 │   ├── models.py        # Pydantic v2 datové modely a validace konfigurace
-│   ├── tg_codec.py      # Parser/serializátor MENDELU formátu .tg + výpočet rozložení
-│   ├── generator.py     # Deterministický generátor grafů a 6 výukových šablon (presetů)
-│   ├── algorithms.py    # Vlastnosti grafů (vč. Kirchhoffovy věty) + 8 krokových algoritmů
-│   ├── grader.py        # Grader v2 – vlastnostní hodnocení MST, nejkratší cesty a topologického řazení
-│   ├── storage.py       # SQLite persistence (WAL režim, vyhledávání a filtrování)
-│   └── exporter.py      # Export do .tg, ZIP balíčku, UIS/Excel CSV (UTF-8 BOM) a JSON
+│   ├── tg_codec.py      # Obousměrný parser/serializátor .tg + 5 čistě Python layoutů
+│   ├── generator.py     # Deterministický generátor grafů (až 60 uzlů) a 7 šablon
+│   ├── algorithms.py    # 10 vlastností MENDELU, Inspektor uzlu, 10 matic, BST a 14 algoritmů
+│   ├── grader.py        # Grader v2 – validace víceznačných řešení (MST, cesty, DAG)
+│   ├── storage.py       # SQLite persistence (WAL režim, štítky a vyhledávání)
+│   └── exporter.py      # Exporty: .tg, _analyza.txt, ZIP matic v CSV, balíčky skupin písemek
 ├── frontend/
-│   ├── index.html       # Jednostránkové uživatelské rozhraní
-│   ├── css/styles.css   # Stylování a tiskový režim zadání
+│   ├── index.html       # 100% offline jednostránkové rozhraní (PEF MENDELU modrá/bílá/černá)
+│   ├── css/styles.css   # Stylování aplikace a @media print pro A4 písemky
 │   └── js/
-│       ├── api.js       # Komunikace s REST API
-│       ├── canvas.js    # Interaktivní SVG plátno (drag&drop, editace, animace kroků)
-│       └── exam.js      # Ovládání knihovny, algoritmů, hodnocení a exportů
-├── samples/             # Oficiální ukázkové soubory MENDELU (.tg)
-├── tests/               # Komplexní Pytest testovací sada (unit + API integrace)
+│       ├── api.js       # Klient REST API a stahování souborů
+│       ├── canvas.js    # Interaktivní SVG plátno (drag&drop, živá editace, 3× PNG & SVG export)
+│       ├── exam.js      # Generátor A4 písemek, skupin (A, B, C…) a autorských klíčů
+│       └── app.js       # Řízení stavů Studia, Inspektora, Matic, Písemky a Knihovny
+├── samples/             # 20 oficiálních souborů 01.tg–20.tg + strom u *; + multigraf se smyčkami
+├── tests/               # 111 Pytest unit a integračních testů
 ├── Dockerfile
 ├── docker-compose.yml
-├── requirements.txt
+├── requirements.txt     # 4 runtime závislosti pro produkční Docker obraz
+├── requirements-dev.txt # Rozšíření o pytest a httpx pro vývoj a testování
 └── pytest.ini
 ```
-
-### Podporované algoritmy
-1. **Dijkstrův algoritmus** (nejkratší cesta s nezápornými vahami)
-2. **Bellman–Fordův algoritmus** (nejkratší cesta se zápornými hranami + detekce záporného cyklu)
-3. **Kruskalův algoritmus** (minimální kostra / les)
-4. **Primův algoritmus** (minimální kostra z vybraného uzlu)
-5. **Topologické řazení** (Kahnův algoritmus pro DAG)
-6. **Maximální tok** (Edmonds–Karp + minimální řez)
-7. **Mosty a artikulace** (Tarjanův algoritmus)
-8. **Test bipartitnosti** (BFS 2-obarvení + detekce lichého cyklu)
