@@ -67,7 +67,7 @@ Celé rozhraní tvoří tři propojené plochy (*Studio*, *Písemka A4*, *Knihov
 
 ---
 
-## 4. Otázky ke konzultaci s vedoucím práce
+## 4. Otázky k doplnění funkcionalit na vedoucího práce
 
 Aby výsledná aplikace i text diplomové práce přesně odpovídaly Vašim představám, zajímá mě především Váš pohled na následující body:
 
